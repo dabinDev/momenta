@@ -665,7 +665,7 @@ function handleAlipayToggle(value) {
 .private-user {
   border: 1px solid var(--shell-border);
   border-radius: 20px;
-  background: rgba(255, 251, 248, 0.72);
+  background: rgba(247, 252, 255, 0.72);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }
@@ -798,7 +798,7 @@ function handleAlipayToggle(value) {
 }
 
 .private-user--active {
-  border-color: rgba(255, 105, 0, 0.28);
+  border-color: rgba(67, 141, 255, 0.28);
   transform: translateY(-1px);
 }
 

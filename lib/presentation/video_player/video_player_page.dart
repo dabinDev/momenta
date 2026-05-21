@@ -123,8 +123,8 @@ class _InfoStrip extends StatelessWidget {
       const _InfoBadgeData(
         label: '支持倍速',
         icon: Icons.speed_rounded,
-        color: AppTheme.amber,
-        background: AppTheme.surfaceAmber,
+        color: AppTheme.aurora,
+        background: AppTheme.surfaceAurora,
       ),
     ];
 
@@ -633,9 +633,9 @@ class _SmartVideoPlayerState extends State<_SmartVideoPlayer> {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: <Color>[
-            Color(0xFFF9DED2),
-            Color(0xFFF3F7FF),
-            Color(0xFFF4FBF7),
+            Color(0xFFE9F8FC),
+            Color(0xFFF3FAFF),
+            Color(0xFFE7FAF7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1112,7 +1112,7 @@ class _RoundControlButton extends StatelessWidget {
                     colors: <Color>[
                       AppTheme.primary,
                       AppTheme.coral,
-                      AppTheme.amber,
+                      AppTheme.aurora,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,

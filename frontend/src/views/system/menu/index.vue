@@ -551,8 +551,8 @@ function countByBoolean(nodes = [], key) {
   border-radius: 28px;
   border: 1px solid rgba(115, 92, 83, 0.08);
   background:
-    radial-gradient(circle at top right, rgba(255, 194, 146, 0.22), transparent 30%),
-    linear-gradient(135deg, #fcf8f5 0%, #f7f4fb 48%, #fff7ed 100%);
+    radial-gradient(circle at top right, rgba(57, 215, 242, 0.22), transparent 30%),
+    linear-gradient(135deg, #f7fcff 0%, #f1f7ff 48%, #e9f8fc 100%);
 }
 
 .menu-overview__stats {
@@ -627,7 +627,7 @@ function countByBoolean(nodes = [], key) {
 }
 
 :deep(.n-data-table-th) {
-  background: #fbfaf8;
+  background: #f7fcff;
 }
 
 :deep(.n-data-table-td) {

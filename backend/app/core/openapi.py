@@ -5,9 +5,9 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
-INFO_TITLE = "拾光视频统一服务端接口"
+INFO_TITLE = "赛隆视创统一服务端接口"
 INFO_DESCRIPTION = (
-    "为拾光视频 App、H5 与管理后台统一提供认证、创作、任务、模型、版本发布与运营能力。"
+    "为赛隆视创 App、H5 与管理后台统一提供认证、创作、任务、模型、版本发布与运营能力。"
     "所有接口统一返回 `success`、`code`、`msg`、`data`、`error` 五个核心字段，"
     "前端页面只展示后端返回的中文提示信息。"
 )

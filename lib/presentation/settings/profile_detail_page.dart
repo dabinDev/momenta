@@ -66,7 +66,7 @@ class ProfileDetailPage extends GetView<SettingsController> {
               title: '版本信息',
               subtitle: '查看当前版本并检查更新',
               icon: Icons.system_update_alt_rounded,
-              accentColor: AppTheme.amber,
+              accentColor: AppTheme.aurora,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[

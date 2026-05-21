@@ -53,6 +53,13 @@
           </div>
           <span>›</span>
         </button>
+        <button v-if="user?.pointsEnabled" class="entry-item" type="button" @click="openRechargeCenter">
+          <div>
+            <strong>积分充值</strong>
+            <span>{{ rechargeText }}</span>
+          </div>
+          <span>›</span>
+        </button>
         <button class="entry-item" type="button" @click="openDownloadGuide">
           <div>
             <strong>App 下载</strong>
@@ -198,7 +205,7 @@ import AppSheet from '@/components/AppSheet.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { formatDateTime } from '@/utils/format'
-import { APP_TAB_RESELECT_EVENT } from '@/utils/events'
+import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
 import { isWeChatBrowser, resolveApkDownloadUrl } from '@/utils/browser'
 
 const router = useRouter()
@@ -237,9 +244,14 @@ const latestVersion = computed(() => {
   if (!latest) {
     return '暂未配置'
   }
-  return latest.version_label || latest.version || '最新版本'
+  return latest.version_label || latest.version || latest.version_name || '最新版本'
 })
 const releaseText = computed(() => (apkDownloadUrl.value ? '查看 APK 下载地址和版本信息' : '当前还没有可用下载地址'))
+const rechargeText = computed(() =>
+  user.value?.rechargeEnabled && user.value?.paymentEnabled
+    ? '查看套餐、创建订单和最近充值记录'
+    : '当前充值功能暂未开启'
+)
 const wechatHint = computed(() =>
   isWeChatBrowser()
     ? '当前处于微信内打开环境，请先复制下载地址并在系统浏览器中打开。'
@@ -266,7 +278,7 @@ async function ensureInviteQrCode() {
     margin: 1,
     width: 180,
     color: {
-      dark: '#302219',
+      dark: '#132238',
       light: '#ffffff',
     },
   })
@@ -295,6 +307,14 @@ async function openInviteCenter() {
 
 function openDownloadGuide() {
   downloadSheetOpen.value = true
+}
+
+function openRechargeCenter() {
+  if (!user.value?.rechargeEnabled || !user.value?.paymentEnabled) {
+    toastStore.push('当前未开启积分充值功能', 'warn')
+    return
+  }
+  emitRechargeRequest('settings')
 }
 
 async function submitProfile() {

@@ -1,10 +1,10 @@
 <template>
   <router-link class="side-logo" to="/">
     <div class="side-logo__mark">
-      <img :src="brandLogo" alt="拾光视频" class="side-logo__mark-image" />
+      <img class="side-logo__mark-image" :src="logoSrc" alt="赛隆视创" />
     </div>
     <div v-show="!appStore.collapsed" class="side-logo__copy">
-      <p class="side-logo__eyebrow">拾光视频</p>
+      <p class="side-logo__eyebrow">赛隆视创</p>
       <h2>{{ title }}</h2>
       <span>管理后台</span>
     </div>
@@ -15,8 +15,9 @@
 import { useAppStore } from '@/store'
 
 const title = import.meta.env.VITE_TITLE
+const publicPath = import.meta.env.VITE_PUBLIC_PATH || '/'
+const logoSrc = `${publicPath}cylon-icon.png`
 const appStore = useAppStore()
-const brandLogo = `${import.meta.env.BASE_URL}shiguang-icon.png`
 </script>
 
 <style scoped>
@@ -26,28 +27,31 @@ const brandLogo = `${import.meta.env.BASE_URL}shiguang-icon.png`
   gap: 14px;
   margin: 10px;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
   border-radius: 18px;
-  background: rgba(255, 250, 247, 0.7);
+  background: rgba(247, 252, 255, 0.7);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }
 
 .side-logo__mark {
+  position: relative;
   display: grid;
   width: 46px;
   height: 46px;
   place-items: center;
+  overflow: hidden;
   border-radius: 14px;
-  background: var(--sidebar-mark-bg);
-  box-shadow: inset 0 0 0 1px var(--sidebar-mark-ring);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+    0 10px 22px rgba(37, 95, 214, 0.22);
 }
 
 .side-logo__mark-image {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .side-logo__copy {

@@ -33,7 +33,7 @@ defineProps({
   right: 8%;
   height: 110px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 162, 77, 0.08) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(57, 215, 242, 0.1) 0%, transparent 72%);
   pointer-events: none;
   content: '';
 }

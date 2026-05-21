@@ -150,7 +150,7 @@ class _ModeWorkspace extends StatelessWidget {
                 controller: controller.promptController,
                 label: '视频提示词',
                 hintText:
-                    '例如：Warm family moment, cozy indoor lighting, natural expressions, clean subtitles, stable vertical framing.',
+                    '例如：Aurora blue family moment, clean cinematic lighting, natural expressions, clean subtitles, stable vertical framing.',
                 minLines: 5,
                 maxLines: 7,
               ),
@@ -817,9 +817,7 @@ class _SubmitPanel extends StatelessWidget {
               ? '$label · $pointsCost积分'
               : label;
           return PrimaryButton(
-            label: controller.isSubmitting.value
-                ? '生成中，请稍候'
-                : submitLabel,
+            label: controller.isSubmitting.value ? '生成中，请稍候' : submitLabel,
             icon: Icons.movie_creation_outlined,
             onPressed: controller.isSubmitting.value ? null : onPressed,
           );
@@ -882,8 +880,8 @@ class _TaskStatusPanel extends StatelessWidget {
                     StatusChip(status: task.status),
                     Text(
                       task.errorMessage?.trim().isNotEmpty == true
-                        ? task.errorMessage!
-                        : '任务编号：${task.id}',
+                          ? task.errorMessage!
+                          : '任务编号：${task.id}',
                     ),
                   ],
                 ),

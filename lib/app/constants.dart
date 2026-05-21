@@ -1,9 +1,9 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appTitle = '拾光视频';
-  static const String appVersion = '1.3.4';
-  static const String appBuildNumber = '8';
+  static const String appTitle = '赛隆视创';
+  static const String appVersion = '1.3.6';
+  static const String appBuildNumber = '10';
   static const String releasePlatform = 'android';
   static const String releaseChannelCode = 'lan';
   static const String updateChannel = '局域网安装包';

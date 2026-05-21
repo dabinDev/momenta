@@ -31,7 +31,7 @@ class EmptyState extends StatelessWidget {
               child: const Icon(
                 Icons.hourglass_empty_rounded,
                 size: 40,
-                color: Color(0xFF8A7A6D),
+                color: Color(0xFF5E718A),
               ),
             ),
             const SizedBox(height: 20),

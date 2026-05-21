@@ -25,7 +25,7 @@ class MainShellPage extends GetView<MainShellController> {
       title: 'AI创作',
       icon: Icons.auto_awesome_rounded,
       tint: AppTheme.coral,
-      supportTint: AppTheme.amber,
+      supportTint: AppTheme.aurora,
     ),
     _ShellTabMeta(
       title: '历史记录',
@@ -37,7 +37,7 @@ class MainShellPage extends GetView<MainShellController> {
       title: '个人中心',
       icon: Icons.account_circle_outlined,
       tint: AppTheme.primary,
-      supportTint: AppTheme.amber,
+      supportTint: AppTheme.aurora,
     ),
   ];
 

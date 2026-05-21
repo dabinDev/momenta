@@ -832,7 +832,7 @@ class CreateController extends GetxController {
             ? task!.displayText!.trim()
             : (task?.prompt?.trim().isNotEmpty == true
                 ? task!.prompt!.trim()
-                : '拾光视频'),
+                : '赛隆视创'),
       );
       SnackbarHelper.info('已加入下载队列，可在下载管理查看进度');
     } catch (error) {
@@ -858,7 +858,7 @@ class CreateController extends GetxController {
         apiService: _apiService,
         taskId: taskId,
       );
-      SnackbarHelper.success('视频已保存到系统相册的“拾光视频”中');
+      SnackbarHelper.success('视频已保存到系统相册的“赛隆视创”中');
     } catch (error) {
       SnackbarHelper.error(
         AppException.resolveMessage(error, fallback: '保存视频失败'),
@@ -1009,12 +1009,12 @@ class CreateController extends GetxController {
 
     await _speechToText.listen(
       onResult: _handleSpeechResult,
-      listenFor: const Duration(seconds: AppConstants.maxSpeechSeconds),
-      pauseFor: const Duration(seconds: 5),
-      localeId: 'zh_CN',
       listenOptions: SpeechListenOptions(
         partialResults: true,
         cancelOnError: true,
+        listenFor: const Duration(seconds: AppConstants.maxSpeechSeconds),
+        pauseFor: const Duration(seconds: 5),
+        localeId: 'zh_CN',
       ),
     );
   }

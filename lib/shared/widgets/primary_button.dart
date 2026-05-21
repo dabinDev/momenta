@@ -83,7 +83,7 @@ class PrimaryButton extends StatelessWidget {
           colors: <Color>[
             AppTheme.primary,
             AppTheme.coral,
-            AppTheme.amber,
+            AppTheme.aurora,
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,

@@ -492,7 +492,7 @@ function isHubObservedPricePending(item) {
 .model-card {
   border: 1px solid var(--shell-border);
   border-radius: 20px;
-  background: rgba(255, 251, 248, 0.72);
+  background: rgba(247, 252, 255, 0.72);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }
@@ -533,7 +533,7 @@ function isHubObservedPricePending(item) {
 }
 
 .model-panel--highlight {
-  background: linear-gradient(135deg, rgba(255, 179, 106, 0.16), rgba(255, 251, 248, 0.78));
+  background: linear-gradient(135deg, rgba(57, 215, 242, 0.16), rgba(247, 252, 255, 0.78));
 }
 
 .model-toolbar {

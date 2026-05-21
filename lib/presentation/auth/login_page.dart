@@ -94,7 +94,7 @@ class _LoginHero extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '更适合长辈使用的简洁创作助手',
+            '面向高效创作的简洁视频助手',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: AppTheme.muted,
             ),

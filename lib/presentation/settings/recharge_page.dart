@@ -154,7 +154,7 @@ class _BalanceCard extends StatelessWidget {
               gradient: LinearGradient(
                 colors: <Color>[
                   AppTheme.primary.withValues(alpha: 0.14),
-                  AppTheme.amber.withValues(alpha: 0.1),
+                  AppTheme.aurora.withValues(alpha: 0.1),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -214,31 +214,34 @@ class _PayMethodCard extends StatelessWidget {
       title: '支付方式',
       subtitle: hasAnyMethod ? '按后台开启状态展示可用支付方式。' : '当前未配置可用支付方式。',
       icon: Icons.account_balance_wallet_outlined,
-      accentColor: AppTheme.amber,
+      accentColor: AppTheme.aurora,
       child: Obx(
-        () => !hasAnyMethod
-            ? const _EmptyTip(message: '管理员暂未开启微信或支付宝支付。')
-            : Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _PayMethodChip(
-                      label: '微信充值',
-                      selected: controller.selectedPayMethod.value == 'wechat',
-                      enabled: wechatEnabled,
-                      onTap: () => controller.selectPayMethod('wechat'),
+        () {
+          final String selectedPayMethod = controller.selectedPayMethod.value;
+          return !hasAnyMethod
+              ? const _EmptyTip(message: '管理员暂未开启微信或支付宝支付。')
+              : Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _PayMethodChip(
+                        label: '微信充值',
+                        selected: selectedPayMethod == 'wechat',
+                        enabled: wechatEnabled,
+                        onTap: () => controller.selectPayMethod('wechat'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _PayMethodChip(
-                      label: '支付宝',
-                      selected: controller.selectedPayMethod.value == 'alipay',
-                      enabled: alipayEnabled,
-                      onTap: () => controller.selectPayMethod('alipay'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _PayMethodChip(
+                        label: '支付宝',
+                        selected: selectedPayMethod == 'alipay',
+                        enabled: alipayEnabled,
+                        onTap: () => controller.selectPayMethod('alipay'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+        },
       ),
     );
   }
@@ -297,7 +300,7 @@ class _ProductTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.amber.withValues(alpha: 0.14),
+                    color: AppTheme.aurora.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -343,7 +346,7 @@ class _OrderTile extends StatelessWidget {
       'paid' => AppTheme.sky,
       'failed' => AppTheme.coral,
       'cancelled' => AppTheme.muted,
-      _ => AppTheme.amber,
+      _ => AppTheme.aurora,
     };
 
     final String hint =

@@ -4,42 +4,42 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  // ── Core palette: Deep Space Blue ──
-  static const Color primary = Color(0xFF3D8BFF);
-  static const Color primaryDeep = Color(0xFF2B76E8);
-  static const Color primaryDark = Color(0xFF1E5FC4);
-  static const Color amber = Color(0xFF3D8BFF);
-  static const Color jade = Color(0xFF3ECFB8);
-  static const Color sky = Color(0xFF5B9CFF);
-  static const Color coral = Color(0xFF6DD8F0);
+  // ── Core palette: Aurora Blue ──
+  static const Color primary = Color(0xFF438DFF);
+  static const Color primaryDeep = Color(0xFF255FD6);
+  static const Color primaryDark = Color(0xFF174DB8);
+  static const Color aurora = Color(0xFF39D7F2);
+  static const Color jade = Color(0xFF36CBB8);
+  static const Color sky = Color(0xFF62B7FF);
+  static const Color coral = Color(0xFF57C7F5);
 
   // ── Surfaces: crisp blue-white layering ──
-  static const Color canvas = Color(0xFFF2F6FC);
-  static const Color canvasWarm = Color(0xFFE8F0FA);
-  static const Color surface = Color(0xFFF8FAFD);
-  static const Color surfaceSoft = Color(0xFFEDF3FB);
-  static const Color surfaceMuted = Color(0xFFE2EBF6);
-  static const Color surfaceSky = Color(0xFFEFF4FB);
-  static const Color surfaceJade = Color(0xFFE8F8F4);
-  static const Color surfaceAmber = Color(0xFFE8F0FA);
+  static const Color canvas = Color(0xFFF7FCFF);
+  static const Color canvasCool = Color(0xFFE9F8FC);
+  static const Color surface = Color(0xFFFBFDFF);
+  static const Color surfaceSoft = Color(0xFFE9F8FC);
+  static const Color surfaceMuted = Color(0xFFDFF4FB);
+  static const Color surfaceSky = Color(0xFFEAF5FF);
+  static const Color surfaceJade = Color(0xFFE7FAF7);
+  static const Color surfaceAurora = Color(0xFFE9F8FC);
 
   // ── Structure: blue-gray borders & outlines ──
-  static const Color outline = Color(0xFFC8D6E6);
-  static const Color outlineSoft = Color(0xFFDEE8F4);
-  static const Color fieldSurface = Color(0xFFF5F8FC);
-  static const Color fieldBorder = Color(0xFFC0D0E4);
-  static const Color secondaryButtonSurface = Color(0xFFF0F5FB);
+  static const Color outline = Color(0xFFC4D8EA);
+  static const Color outlineSoft = Color(0xFFD8EAF6);
+  static const Color fieldSurface = Color(0xFFF5FBFF);
+  static const Color fieldBorder = Color(0xFFBBD3E8);
+  static const Color secondaryButtonSurface = Color(0xFFF0F8FD);
 
   // ── Text: cool navy spectrum ──
-  static const Color text = Color(0xFF162034);
-  static const Color muted = Color(0xFF566A82);
+  static const Color text = Color(0xFF132238);
+  static const Color muted = Color(0xFF5E718A);
 
-  static const LinearGradient warmBackground = LinearGradient(
+  static const LinearGradient auroraBackground = LinearGradient(
     colors: <Color>[
-      Color(0xFFF5F8FC),
-      Color(0xFFE8F0FA),
-      Color(0xFFE0EAFA),
-      Color(0xFFEFF6FB),
+      Color(0xFFFBFDFF),
+      Color(0xFFE9F8FC),
+      Color(0xFFDFF4FB),
+      Color(0xFFF7FCFF),
     ],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -97,7 +97,7 @@ class AppTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: primaryDeep,
-        selectionColor: Color(0x303D8BFF),
+        selectionColor: Color(0x30438DFF),
         selectionHandleColor: primaryDeep,
       ),
       appBarTheme: const AppBarTheme(
@@ -121,7 +121,7 @@ class AppTheme {
         hintStyle: const TextStyle(
           fontSize: 17,
           height: 1.45,
-          color: Color(0xFF7888A0),
+          color: Color(0xFF7A8DA4),
           fontWeight: FontWeight.w500,
         ),
         prefixIconColor: primaryDeep,
@@ -172,8 +172,8 @@ class AppTheme {
           backgroundColor: primaryDeep,
           foregroundColor: Colors.white,
           shadowColor: primaryDeep.withValues(alpha: 0.22),
-          disabledBackgroundColor: const Color(0xFFC8D6E6),
-          disabledForegroundColor: const Color(0xFF8898AA),
+          disabledBackgroundColor: const Color(0xFFC4D8EA),
+          disabledForegroundColor: const Color(0xFF8899AA),
           textStyle: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -192,8 +192,8 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
           backgroundColor: primaryDeep,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFFC8D6E6),
-          disabledForegroundColor: const Color(0xFF8898AA),
+          disabledBackgroundColor: const Color(0xFFC4D8EA),
+          disabledForegroundColor: const Color(0xFF8899AA),
           overlayColor: primaryDark.withValues(alpha: 0.08),
           textStyle: const TextStyle(
             fontSize: 18,
@@ -210,10 +210,10 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          backgroundColor: const Color(0xFFF5F8FC),
+          backgroundColor: const Color(0xFFF5FBFF),
           foregroundColor: primaryDeep,
           side: BorderSide(
-            color: const Color(0xFFD0DCEE),
+            color: const Color(0xFFD3E6F4),
             width: 1,
           ),
           textStyle: const TextStyle(
@@ -237,7 +237,7 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(0xFFEFF4FB),
+        backgroundColor: const Color(0xFFEAF5FF),
         disabledColor: surfaceSoft,
         selectedColor: primary.withValues(alpha: 0.16),
         secondarySelectedColor: primary.withValues(alpha: 0.16),
@@ -271,7 +271,7 @@ class AppTheme {
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: primaryDeep,
-        linearTrackColor: Color(0xFFDAE4F4),
+        linearTrackColor: Color(0xFFD8EAF6),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

@@ -20,7 +20,7 @@ class AppBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        gradient: AppTheme.warmBackground,
+        gradient: AppTheme.auroraBackground,
       ),
       child: Stack(
         children: <Widget>[
@@ -84,4 +84,3 @@ class _GlowOrb extends StatelessWidget {
     );
   }
 }
-

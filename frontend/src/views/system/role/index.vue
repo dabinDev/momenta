@@ -585,8 +585,8 @@ function countTreeLeaves(nodes = []) {
   border-radius: 28px;
   border: 1px solid rgba(97, 88, 117, 0.08);
   background:
-    radial-gradient(circle at top right, rgba(255, 188, 125, 0.2), transparent 30%),
-    linear-gradient(135deg, #f8f9ff 0%, #f5f8fc 44%, #fff5ec 100%);
+    radial-gradient(circle at top right, rgba(57, 215, 242, 0.2), transparent 30%),
+    linear-gradient(135deg, #f8f9ff 0%, #eef8ff 44%, #f7fcff 100%);
 }
 
 .role-overview__intro {

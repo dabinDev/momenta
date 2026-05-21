@@ -1,0 +1,17 @@
+FROM python:3.11-slim-bullseye
+
+WORKDIR /app
+
+RUN sed -i "s@http://.*.debian.org@http://mirrors.ustc.edu.cn@g" /etc/apt/sources.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends gcc python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+COPY . .
+
+EXPOSE 10099
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "10099"]

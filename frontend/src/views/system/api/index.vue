@@ -430,7 +430,7 @@ async function handleRefreshApi() {
   border: 1px solid rgba(87, 98, 137, 0.08);
   background:
     radial-gradient(circle at top right, rgba(140, 184, 255, 0.16), transparent 30%),
-    linear-gradient(135deg, #f7f9fe 0%, #f4f7fb 45%, #fff8ef 100%);
+    linear-gradient(135deg, #f7f9fe 0%, #eef8ff 45%, #f7fcff 100%);
 }
 
 .api-overview__intro {

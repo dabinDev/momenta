@@ -158,7 +158,7 @@ function handleExpandedKeysUpdate(keys) {
     }
 
     &:hover::before {
-      background: linear-gradient(90deg, rgba(255, 105, 0, 0.08), rgba(255, 198, 112, 0.08));
+      background: linear-gradient(90deg, rgba(67, 141, 255, 0.08), rgba(57, 215, 242, 0.08));
     }
 
     &:hover {

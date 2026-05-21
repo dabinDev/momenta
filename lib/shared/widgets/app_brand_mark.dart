@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
+
 class AppBrandMark extends StatelessWidget {
   const AppBrandMark({
     super.key,
@@ -14,11 +16,23 @@ class AppBrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius ?? size * 0.28),
-      child: Image.asset(
-        'assets/app_icon/app_icon.png',
+      child: Container(
         width: size,
         height: size,
-        fit: BoxFit.cover,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppTheme.primaryDeep.withValues(alpha: 0.24),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Image.asset(
+          'assets/app_icon/app_icon.png',
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }

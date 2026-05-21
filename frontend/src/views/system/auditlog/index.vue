@@ -383,7 +383,7 @@ function getEndOfDayTimestamp() {
   border: 1px solid rgba(82, 97, 126, 0.08);
   background:
     radial-gradient(circle at top right, rgba(188, 210, 255, 0.18), transparent 30%),
-    linear-gradient(135deg, #f8faff 0%, #f4f7fb 45%, #fff8ef 100%);
+    linear-gradient(135deg, #f8faff 0%, #eef8ff 45%, #f7fcff 100%);
 }
 
 .audit-overview__intro {

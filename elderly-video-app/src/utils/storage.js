@@ -1,5 +1,5 @@
-const TOKEN_KEY = 'sg_video_auth_token'
-const USER_KEY = 'sg_video_auth_user'
+const TOKEN_KEY = 'cylon_video_auth_token'
+const USER_KEY = 'cylon_video_auth_user'
 
 export function readToken() {
   return localStorage.getItem(TOKEN_KEY) || ''

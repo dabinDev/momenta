@@ -27,7 +27,7 @@
             />
           </label>
 
-          <label v-if="requiresReferenceLink" class="field">
+          <label v-if="showsReferenceLink" class="field">
             <span>视频链接</span>
             <input
               v-model.trim="form.referenceLink"
@@ -54,7 +54,7 @@
             <textarea
               v-model.trim="form.prompt"
               rows="6"
-              placeholder="例如：Warm family moment, cozy indoor lighting, natural expressions..."
+              placeholder="例如：Aurora blue family moment, clean cinematic lighting, natural expressions..."
             />
           </label>
         </div>
@@ -255,8 +255,14 @@ import StatusPill from '@/components/StatusPill.vue'
 import VideoPreviewSheet from '@/components/VideoPreviewSheet.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { isWeChatBrowser, resolveApkDownloadUrl } from '@/utils/browser'
-import { APP_TAB_RESELECT_EVENT } from '@/utils/events'
+import { isWeChatBrowser } from '@/utils/browser'
+import {
+  activePromptTemplateKeyFor,
+  applyCreateModeDefaults,
+  buildCreateTaskPayload,
+  canConsumePointsBeforeCreate,
+} from '@/utils/createTaskPayload'
+import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
 import { createWavRecorder } from '@/utils/wavRecorder'
 import { statusMeta } from '@/utils/format'
 
@@ -292,6 +298,10 @@ const form = reactive({
   selectedPromptTemplateKey: '',
   selectedVideoTemplateKey: '',
 })
+const correctionDraft = reactive({
+  rawText: '',
+  correctedText: '',
+})
 
 const currentTask = ref(null)
 const workbench = ref(null)
@@ -326,14 +336,15 @@ const modeInfo = computed(
     }
 )
 const isCustomMode = computed(() => activeMode.value === 'custom')
-const requiresReferenceLink = computed(() => activeMode.value !== 'simple')
+const showsReferenceLink = computed(() => activeMode.value !== 'simple')
+const requiresReferenceLink = computed(() => activeMode.value === 'starter')
 const selectedTemplate = computed(() =>
   videoTemplates.value.find((item) => item.key === form.selectedVideoTemplateKey)
 )
 const contentPlaceholder = computed(() => {
   switch (activeMode.value) {
     case 'starter':
-      return '例如：参考目标视频的节奏，生成同主题但更适合长辈观看的版本。'
+      return '例如：参考目标视频的节奏，生成同主题但更适合目标受众观看的版本。'
     case 'custom':
       return '例如：保留模板的镜头节奏与字幕样式，替换成我上传的人物和场景。'
     default:
@@ -424,22 +435,12 @@ async function loadWorkbench() {
 }
 
 function applyModeDefaults() {
-  const mode = modeInfo.value
-  if (mode.default_prompt_template_key && !form.selectedPromptTemplateKey) {
-    form.selectedPromptTemplateKey = mode.default_prompt_template_key
-  }
-  if (mode.default_video_template_key && !form.selectedVideoTemplateKey) {
-    form.selectedVideoTemplateKey = mode.default_video_template_key
-  }
-  if (isCustomMode.value && selectedTemplate.value == null) {
-    const fallback = videoTemplates.value.find((item) => item.is_default) || videoTemplates.value[0]
-    if (fallback) {
-      form.selectedVideoTemplateKey = fallback.key
-      if (fallback.default_duration && durations.value.includes(fallback.default_duration)) {
-        form.duration = fallback.default_duration
-      }
-    }
-  }
+  const next = applyCreateModeDefaults({
+    workbench: workbench.value,
+    modeCode: activeMode.value,
+    form,
+  })
+  Object.assign(form, next)
 }
 
 function setActiveMode(modeCode) {
@@ -461,6 +462,11 @@ function selectTemplate(template) {
 
 function removeImage(index) {
   uploadedImages.value.splice(index, 1)
+}
+
+function clearCorrectionDraft() {
+  correctionDraft.rawText = ''
+  correctionDraft.correctedText = ''
 }
 
 async function handleImagesSelected(event) {
@@ -512,8 +518,12 @@ async function handleCorrect() {
 
   correcting.value = true
   try {
+    const rawText = form.inputText
     const result = await api.correctText({ text: form.inputText })
-    form.inputText = String(result?.text || result?.result || form.inputText)
+    const correctedText = String(result?.text || result?.result || form.inputText).trim()
+    correctionDraft.rawText = rawText
+    correctionDraft.correctedText = correctedText
+    form.inputText = correctedText
     toastStore.push('AI 校准完成', 'success')
   } catch (error) {
     toastStore.push(error.message || 'AI 校准失败', 'danger')
@@ -533,7 +543,11 @@ async function handleGeneratePrompt() {
   try {
     const result = await api.generatePrompt({
       text: sourceText,
-      prompt_template_key: form.selectedPromptTemplateKey || undefined,
+      prompt_template_key: activePromptTemplateKeyFor(
+        workbench.value,
+        activeMode.value,
+        form.selectedPromptTemplateKey
+      ),
     })
     form.prompt = String(result?.prompt || result?.text || result?.result || '')
     toastStore.push('提示词生成完成', 'success')
@@ -591,6 +605,7 @@ async function stopRecordingAndTranscribe() {
       return
     }
     form.inputText = `${form.inputText ? `${form.inputText}\n` : ''}${text}`.trim()
+    clearCorrectionDraft()
     toastStore.push('语音已转成文字', 'success')
   } catch (error) {
     toastStore.push(error.message || '语音转文字失败', 'danger')
@@ -610,8 +625,20 @@ function validateSubmit() {
   if (requiresReferenceLink.value && !form.referenceLink) {
     throw new Error('请填写参考视频链接')
   }
+  if (requiresReferenceLink.value && !looksLikeVideoUrl(form.referenceLink)) {
+    throw new Error('请先输入可访问的视频链接')
+  }
   if (isCustomMode.value && !form.selectedVideoTemplateKey) {
     throw new Error('请选择视频模板')
+  }
+}
+
+function looksLikeVideoUrl(value) {
+  try {
+    const url = new URL(String(value || '').trim())
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch (_) {
+    return false
   }
 }
 
@@ -628,19 +655,27 @@ async function submitTask() {
     return
   }
 
+  const pointGuard = canConsumePointsBeforeCreate(authStore.user)
+  if (!pointGuard.ok) {
+    if (pointGuard.reason === 'recharge') {
+      emitRechargeRequest('insufficient-points')
+      toastStore.push('当前积分不足，请先充值后再生成视频', 'warn', 3200)
+      return
+    }
+    toastStore.push('当前积分不足，充值功能暂未开启，请联系管理员', 'danger', 3200)
+    return
+  }
+
   submitting.value = true
   try {
-    const payload = {
-      input_text: form.inputText || undefined,
-      polished_text: undefined,
-      prompt: form.prompt,
-      images: uploadedImages.value.map((item) => item.path || item.url).filter(Boolean),
-      duration: form.duration,
-      prompt_template_key: form.selectedPromptTemplateKey || undefined,
-      video_template_key: form.selectedVideoTemplateKey || undefined,
-      reference_link: form.referenceLink || undefined,
-      reference_video_path: referenceVideo.url || undefined,
-    }
+    const payload = buildCreateTaskPayload({
+      modeCode: activeMode.value,
+      form,
+      uploadedImages: uploadedImages.value,
+      referenceVideo,
+      workbench: workbench.value,
+      correctionDraft,
+    })
 
     let task
     if (activeMode.value === 'starter') {
@@ -657,7 +692,7 @@ async function submitTask() {
     toastStore.push('任务已提交，正在生成视频', 'success')
   } catch (error) {
     if (readInsufficientPoints(error)) {
-      openDownloadSheet()
+      emitRechargeRequest('insufficient-points')
       return
     }
     toastStore.push(error.message || '视频生成失败', 'danger')
@@ -705,7 +740,7 @@ async function handleDownloadTask(task) {
   }
 
   if (isWeChatBrowser()) {
-    openDownloadSheet()
+    toastStore.push('微信内不支持直接下载，请在系统浏览器中打开', 'warn', 3200)
     return
   }
 
@@ -713,7 +748,7 @@ async function handleDownloadTask(task) {
     const response = await api.downloadTaskVideo(targetTask.id)
     const contentDisposition = response.headers['content-disposition'] || ''
     const matched = contentDisposition.match(/filename=\"?([^"]+)\"?/)
-    const fileName = matched?.[1] || `拾光视频-${targetTask.id}.mp4`
+    const fileName = matched?.[1] || `赛隆视创-${targetTask.id}.mp4`
     const url = window.URL.createObjectURL(response.data)
     const link = document.createElement('a')
     link.href = url
@@ -730,16 +765,6 @@ async function handleDownloadTask(task) {
 
 function previewTaskDownload() {
   handleDownloadTask(preview.task)
-}
-
-function openDownloadSheet() {
-  const latest = authStore.latestRelease?.latest || authStore.latestRelease
-  const downloadUrl = resolveApkDownloadUrl(latest)
-  if (!downloadUrl) {
-    toastStore.push('当前还没有可用的 App 下载地址', 'warn')
-    return
-  }
-  window.alert(`当前积分不足或微信内无法直接下载，请复制后到系统浏览器打开：\n${downloadUrl}`)
 }
 
 async function handleTabReselect(event) {

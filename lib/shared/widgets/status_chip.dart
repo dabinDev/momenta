@@ -24,8 +24,8 @@ class StatusChip extends StatelessWidget {
         foreground = const Color(0xFF9C3E34);
         label = '失败';
       default:
-        background = const Color(0xFFFFE7CF);
-        foreground = const Color(0xFF8E5D2F);
+        background = const Color(0xFFE8F6FF);
+        foreground = const Color(0xFF255FD6);
         label = '处理中';
     }
 

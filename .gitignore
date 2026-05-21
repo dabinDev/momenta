@@ -38,8 +38,11 @@ backend/db.sqlite3
 backend/db.sqlite3-journal
 backend/db.sqlite3-shm
 backend/db.sqlite3-wal
+backend/*.db
 backend/media/
 backend/scripts/__pycache__/
+artifacts/
+file/*.apk
 frontend/node_modules/
 frontend/dist/
 frontend/build/

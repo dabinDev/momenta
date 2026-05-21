@@ -411,7 +411,7 @@ function readText(value) {
   padding: 18px;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
-  background: rgba(255, 251, 248, 0.7);
+  background: rgba(247, 252, 255, 0.7);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }
@@ -484,7 +484,7 @@ function readText(value) {
   padding: 14px 16px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.54);
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
 }
 
 .voice-detail__meta-item span {

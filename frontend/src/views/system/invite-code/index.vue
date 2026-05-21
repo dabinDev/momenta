@@ -576,7 +576,7 @@ async function copyInviteCode() {
   padding: 18px;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
-  background: rgba(255, 251, 248, 0.68);
+  background: rgba(247, 252, 255, 0.68);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }
@@ -647,7 +647,7 @@ async function copyInviteCode() {
   margin-bottom: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 251, 248, 0.86);
+  background: rgba(247, 252, 255, 0.86);
   color: var(--app-muted);
   line-height: 1.6;
 }
@@ -671,7 +671,7 @@ async function copyInviteCode() {
   justify-content: center;
   padding: 20px;
   border-radius: 20px;
-  background: rgba(255, 251, 248, 0.86);
+  background: rgba(247, 252, 255, 0.86);
   border: 1px solid var(--shell-border);
 }
 
@@ -689,7 +689,7 @@ async function copyInviteCode() {
 .invite-qr__link {
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 251, 248, 0.86);
+  background: rgba(247, 252, 255, 0.86);
   color: var(--brand-primary);
   word-break: break-all;
 }

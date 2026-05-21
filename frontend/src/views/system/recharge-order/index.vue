@@ -240,7 +240,7 @@ async function updateStatus(orderNo, status) {
   padding: 18px;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
-  background: rgba(255, 251, 248, 0.68);
+  background: rgba(247, 252, 255, 0.68);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(18px);
 }

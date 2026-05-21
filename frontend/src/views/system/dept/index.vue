@@ -402,8 +402,8 @@ function buildDeptNameMap(nodes = [], result = {}) {
   border-radius: 28px;
   border: 1px solid rgba(74, 105, 71, 0.08);
   background:
-    radial-gradient(circle at top right, rgba(255, 206, 125, 0.18), transparent 30%),
-    linear-gradient(135deg, #f7fbf4 0%, #eef7ef 45%, #fff7eb 100%);
+    radial-gradient(circle at top right, rgba(57, 215, 242, 0.18), transparent 30%),
+    linear-gradient(135deg, #f7fbff 0%, #eef8ff 45%, #f7fcff 100%);
 }
 
 .dept-overview__intro {

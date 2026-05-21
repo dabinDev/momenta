@@ -1292,7 +1292,7 @@ function findDeptNameById(nodes = [], targetId) {
   gap: 4px;
   min-width: 150px;
   padding: 12px 16px;
-  border: 1px solid rgba(255, 105, 0, 0.1);
+  border: 1px solid rgba(67, 141, 255, 0.1);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.56);
   color: var(--app-text);
@@ -1321,7 +1321,7 @@ function findDeptNameById(nodes = [], targetId) {
   padding: 20px 22px;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
-  background: rgba(255, 251, 248, 0.66);
+  background: rgba(247, 252, 255, 0.66);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(20px);
 }
@@ -1362,7 +1362,7 @@ function findDeptNameById(nodes = [], targetId) {
   padding: 16px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
 }
 
 .user-stat strong {
@@ -1381,7 +1381,7 @@ function findDeptNameById(nodes = [], targetId) {
   padding: 18px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
 }
 
 .user-insight__chart-head {
@@ -1458,7 +1458,7 @@ function findDeptNameById(nodes = [], targetId) {
 .user-metric-row__fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand-primary), #ffb36a 60%, #72a5ff);
+  background: linear-gradient(90deg, var(--brand-primary), #39D7F2 60%, #72a5ff);
 }
 
 .user-metric-row__meta {
@@ -1489,7 +1489,7 @@ function findDeptNameById(nodes = [], targetId) {
   padding: 14px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
 }
 
 .dept-panel__tree {
@@ -1569,7 +1569,7 @@ function findDeptNameById(nodes = [], targetId) {
   padding: 14px 16px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.54);
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
 }
 
 .user-detail__stat span,

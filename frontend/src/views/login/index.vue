@@ -6,16 +6,16 @@
 
       <div class="login-shell">
         <section class="login-poster">
-          <div class="login-poster__media" :style="{ backgroundImage: `url(${bgImg})` }" />
+          <div class="login-poster__media" />
           <div class="login-poster__overlay" />
 
           <div class="login-poster__content">
             <div class="login-poster__brand">
               <div class="login-poster__logo">
-                <img :src="brandLogo" alt="拾光视频" class="login-poster__logo-image" />
+                <img class="login-poster__logo-image" :src="logoSrc" alt="赛隆视创" />
               </div>
               <div>
-                <p class="login-poster__eyebrow">拾光视频后台</p>
+                <p class="login-poster__eyebrow">赛隆视创后台</p>
                 <h1>{{ $t('app_name') }}</h1>
               </div>
             </div>
@@ -96,7 +96,6 @@
 
 <script setup>
 import { lStorage, setToken } from '@/utils'
-import bgImg from '@/assets/images/login_bg.webp'
 import api from '@/api'
 import { addDynamicRoutes } from '@/router'
 import { useI18n } from 'vue-i18n'
@@ -104,7 +103,8 @@ import { useI18n } from 'vue-i18n'
 const router = useRouter()
 const { query } = useRoute()
 const { t } = useI18n({ useScope: 'global' })
-const brandLogo = `${import.meta.env.BASE_URL}shiguang-icon.png`
+const publicPath = import.meta.env.VITE_PUBLIC_PATH || '/'
+const logoSrc = `${publicPath}cylon-icon.png`
 
 const loginInfo = ref({
   username: '',
@@ -170,7 +170,7 @@ async function handleLogin() {
   left: -8%;
   width: 320px;
   height: 320px;
-  background: rgba(255, 141, 58, 0.24);
+  background: rgba(67, 141, 255, 0.22);
   filter: blur(24px);
   opacity: 0.55;
 }
@@ -180,7 +180,7 @@ async function handleLogin() {
   bottom: -4%;
   width: 380px;
   height: 380px;
-  background: rgba(255, 205, 135, 0.26);
+  background: rgba(57, 215, 242, 0.22);
   filter: blur(28px);
   opacity: 0.48;
 }
@@ -210,7 +210,7 @@ async function handleLogin() {
   display: flex;
   align-items: flex-end;
   min-height: 680px;
-  background: #2a1408;
+  background: #10243f;
 }
 
 .login-poster__media,
@@ -220,16 +220,20 @@ async function handleLogin() {
 }
 
 .login-poster__media {
-  background-position: center;
-  background-size: cover;
+  background:
+    radial-gradient(circle at 24% 18%, rgba(57, 215, 242, 0.34), transparent 30%),
+    radial-gradient(circle at 78% 22%, rgba(98, 183, 255, 0.22), transparent 34%),
+    linear-gradient(135deg, #174db8 0%, #255fd6 48%, #39d7f2 100%);
+  opacity: 0.7;
   transform: scale(1.04);
   animation: login-poster-float 20s ease-in-out infinite alternate;
 }
 
 .login-poster__overlay {
   background:
-    linear-gradient(180deg, rgba(30, 15, 7, 0.18), rgba(30, 15, 7, 0.58)),
-    linear-gradient(135deg, rgba(255, 106, 0, 0.64), rgba(255, 147, 51, 0.24) 52%, rgba(69, 25, 7, 0.28));
+    radial-gradient(circle at 18% 18%, rgba(57, 215, 242, 0.26), transparent 34%),
+    linear-gradient(180deg, rgba(8, 24, 48, 0.24), rgba(8, 24, 48, 0.66)),
+    linear-gradient(135deg, rgba(23, 77, 184, 0.78), rgba(67, 141, 255, 0.48) 46%, rgba(57, 215, 242, 0.28));
 }
 
 .login-poster__content {
@@ -249,21 +253,24 @@ async function handleLogin() {
 }
 
 .login-poster__logo {
+  position: relative;
   display: grid;
   width: 64px;
   height: 64px;
   place-items: center;
+  overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 14px 30px rgba(37, 95, 214, 0.28);
   backdrop-filter: blur(14px);
 }
 
 .login-poster__logo-image {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .login-poster__eyebrow,
@@ -343,7 +350,7 @@ async function handleLogin() {
 .login-panel {
   align-self: center;
   padding: 28px;
-  background: rgba(255, 251, 248, 0.72);
+  background: rgba(247, 252, 255, 0.72);
   backdrop-filter: blur(24px);
 }
 
@@ -382,9 +389,9 @@ async function handleLogin() {
   --n-caret-color: var(--brand-primary);
   --n-placeholder-color: var(--control-muted);
   --n-border: 1px solid var(--shell-border);
-  --n-border-hover: 1px solid rgba(255, 105, 0, 0.28);
+  --n-border-hover: 1px solid rgba(67, 141, 255, 0.28);
   --n-border-focus: 1px solid var(--brand-primary);
-  --n-box-shadow-focus: 0 0 0 4px rgba(255, 105, 0, 0.14);
+  --n-box-shadow-focus: 0 0 0 4px rgba(67, 141, 255, 0.14);
   --n-font-size: 16px;
 }
 
@@ -403,7 +410,7 @@ async function handleLogin() {
   display: grid;
   gap: 4px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.5);
 }

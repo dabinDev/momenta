@@ -206,10 +206,10 @@ const overviewStats = computed(() => [
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 20px;
   background:
-    radial-gradient(circle at top right, rgba(255, 210, 150, 0.18), transparent 26%),
-    linear-gradient(135deg, #f06b42 0%, #f39a58 48%, #79a3ff 100%);
+    radial-gradient(circle at top right, rgba(57, 215, 242, 0.18), transparent 26%),
+    linear-gradient(135deg, #255FD6 0%, #438DFF 48%, #39D7F2 100%);
   color: #ffffff;
-  box-shadow: 0 14px 34px rgba(255, 112, 25, 0.14);
+  box-shadow: 0 14px 34px rgba(37, 95, 214, 0.16);
 }
 
 .workbench-hero__main {
@@ -298,7 +298,7 @@ const overviewStats = computed(() => [
   gap: 16px;
   padding: 18px;
   border-radius: 16px;
-  background: rgba(79, 28, 4, 0.12);
+  background: rgba(13, 36, 72, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(14px);
 }
@@ -341,13 +341,13 @@ const overviewStats = computed(() => [
   padding: 18px;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(255, 251, 248, 0.78), rgba(247, 249, 255, 0.74));
+  background: linear-gradient(135deg, rgba(247, 252, 255, 0.78), rgba(239, 248, 255, 0.74));
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(20px);
 }
 
 .workbench-panel--soft {
-  background: linear-gradient(135deg, rgba(255, 247, 242, 0.8), rgba(242, 250, 246, 0.7));
+  background: linear-gradient(135deg, rgba(233, 248, 252, 0.8), rgba(242, 250, 255, 0.7));
 }
 
 .workbench-panel__header {
@@ -381,7 +381,7 @@ const overviewStats = computed(() => [
   align-items: center;
   gap: 14px;
   padding: 16px;
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(249, 250, 255, 0.66));
   color: inherit;
@@ -394,7 +394,7 @@ const overviewStats = computed(() => [
 
 .workbench-shortcut:hover {
   transform: translateY(-1px);
-  border-color: rgba(255, 105, 0, 0.18);
+  border-color: rgba(67, 141, 255, 0.18);
   box-shadow: 0 14px 28px rgba(94, 128, 212, 0.1);
 }
 
@@ -430,9 +430,9 @@ const overviewStats = computed(() => [
 
 .workbench-note {
   padding: 14px 16px;
-  border: 1px solid rgba(255, 105, 0, 0.08);
+  border: 1px solid rgba(67, 141, 255, 0.08);
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.64), rgba(255, 248, 241, 0.66));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.64), rgba(247, 252, 255, 0.66));
 }
 
 @media (max-width: 1180px) {

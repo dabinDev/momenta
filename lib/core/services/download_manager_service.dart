@@ -240,7 +240,7 @@ class DownloadManagerService extends GetxService {
         .replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '_')
         .replaceAll(RegExp(r'_+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
-    final String fileName = '${safeTitle.isEmpty ? '拾光视频' : safeTitle}'
+    final String fileName = '${safeTitle.isEmpty ? '赛隆视创' : safeTitle}'
         '_${taskId}_${time.millisecondsSinceEpoch}.mp4';
     return p.join(root.path, fileName);
   }
@@ -260,7 +260,7 @@ class DownloadManagerService extends GetxService {
     try {
       final Directory? downloads = await getDownloadsDirectory();
       if (downloads != null) {
-        final Directory dir = Directory(p.join(downloads.path, '拾光视频'));
+        final Directory dir = Directory(p.join(downloads.path, '赛隆视创'));
         if (!await dir.exists()) {
           await dir.create(recursive: true);
         }

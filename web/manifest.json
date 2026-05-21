@@ -1,11 +1,11 @@
 {
-    "name": "\u62fe\u5149\u89c6\u9891",
-    "short_name": "\u62fe\u5149\u89c6\u9891",
+    "name": "赛隆视创",
+    "short_name": "赛隆视创",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#438DFF",
+    "theme_color": "#438DFF",
+    "description": "赛隆视创 AI 视频创作平台",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

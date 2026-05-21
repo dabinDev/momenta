@@ -11,7 +11,7 @@
         <div class="app-header__brand">
           <BrandMark :size="54" :radius="18" />
           <div class="app-header__copy">
-            <p class="eyebrow">拾光视频</p>
+            <p class="eyebrow">赛隆视创</p>
             <h1>{{ currentMeta.title }}</h1>
           </div>
         </div>
@@ -25,22 +25,25 @@
       </section>
 
       <BottomNav :items="navItems" :active-name="activeName" @select="handleSelect" />
+      <RechargeSheet v-model="rechargeSheetOpen" />
     </div>
   </main>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import BottomNav from '@/components/BottomNav.vue'
 import BrandMark from '@/components/BrandMark.vue'
+import RechargeSheet from '@/components/RechargeSheet.vue'
 import { useAuthStore } from '@/stores/auth'
-import { emitTabReselect } from '@/utils/events'
+import { APP_RECHARGE_REQUEST_EVENT, emitTabReselect } from '@/utils/events'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const rechargeSheetOpen = ref(false)
 
 const navItems = [
   { name: 'create', label: '创作', to: '/app/create' },
@@ -74,7 +77,16 @@ function handleSelect(item) {
   router.push(item.to)
 }
 
+function handleRechargeRequest() {
+  rechargeSheetOpen.value = true
+}
+
 onMounted(() => {
   authStore.refreshAppContext()
+  window.addEventListener(APP_RECHARGE_REQUEST_EVENT, handleRechargeRequest)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener(APP_RECHARGE_REQUEST_EVENT, handleRechargeRequest)
 })
 </script>

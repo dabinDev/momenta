@@ -16,7 +16,7 @@ class ForgotPasswordPage extends GetView<ForgotPasswordController> {
     return AppPageScaffold(
       title: '忘记密码',
       subtitle: '通过用户名和邮箱重新设置密码',
-      accentColor: AppTheme.amber,
+      accentColor: AppTheme.aurora,
       child: ListView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -25,7 +25,7 @@ class ForgotPasswordPage extends GetView<ForgotPasswordController> {
             title: '找回密码',
             subtitle: '信息填写正确后会直接重置当前账号密码',
             icon: Icons.lock_reset_outlined,
-            accentColor: AppTheme.amber,
+            accentColor: AppTheme.aurora,
             child: Column(
               children: <Widget>[
                 LargeTextField(

@@ -30,7 +30,7 @@ class AppPageScaffold extends StatelessWidget {
       body: AppBackdrop(
         primaryTint: accentColor,
         secondaryTint: AppTheme.sky,
-        tertiaryTint: AppTheme.amber,
+        tertiaryTint: AppTheme.aurora,
         child: SafeArea(
           child: Column(
             children: <Widget>[

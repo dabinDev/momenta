@@ -93,7 +93,7 @@ import TaskCard from '@/components/TaskCard.vue'
 import VideoPreviewSheet from '@/components/VideoPreviewSheet.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { APP_TAB_RESELECT_EVENT } from '@/utils/events'
+import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
 import { isWeChatBrowser } from '@/utils/browser'
 
 const authStore = useAuthStore()
@@ -222,7 +222,7 @@ async function handleDownload(task) {
     const response = await api.downloadTaskVideo(task.id)
     const contentDisposition = response.headers['content-disposition'] || ''
     const matched = contentDisposition.match(/filename=\"?([^"]+)\"?/)
-    const fileName = matched?.[1] || `拾光视频-${task.id}.mp4`
+    const fileName = matched?.[1] || `赛隆视创-${task.id}.mp4`
     const url = window.URL.createObjectURL(response.data)
     const link = document.createElement('a')
     link.href = url
@@ -244,7 +244,8 @@ async function handleRetry(task) {
     await Promise.all([loadHistory(true, pagination.page), authStore.fetchCurrentUser()])
   } catch (error) {
     if (String(error.message || '').includes('积分不足')) {
-      toastStore.push('积分不足，请先到 App 内充值后再生成视频', 'warn', 3200)
+      emitRechargeRequest('insufficient-points')
+      toastStore.push('积分不足，请先充值后再重新生成视频', 'warn', 3200)
       return
     }
     toastStore.push(error.message || '重新生成失败', 'danger')

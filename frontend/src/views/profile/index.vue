@@ -360,7 +360,7 @@ function validatePasswordSame(rule, value) {
   padding: 28px;
   border-radius: 28px;
   background:
-    radial-gradient(circle at top right, rgba(244, 186, 103, 0.26), transparent 34%),
+    radial-gradient(circle at top right, rgba(57, 215, 242, 0.26), transparent 34%),
     linear-gradient(135deg, #1f5f6d 0%, #3f7d71 52%, #d99743 100%);
   color: #fff;
 }

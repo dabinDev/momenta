@@ -155,6 +155,44 @@ export function getTaskSummary() {
   })
 }
 
+export function fetchPointsSummary() {
+  return request({
+    url: '/api/points/summary',
+    method: 'get',
+  })
+}
+
+export function fetchPointTransactions(params) {
+  return request({
+    url: '/api/points/transactions',
+    method: 'get',
+    params,
+  })
+}
+
+export function fetchRechargeProducts() {
+  return request({
+    url: '/api/recharge/products',
+    method: 'get',
+  })
+}
+
+export function fetchRechargeOrders(params) {
+  return request({
+    url: '/api/recharge/orders',
+    method: 'get',
+    params,
+  })
+}
+
+export function createRechargeOrder(data) {
+  return request({
+    url: '/api/recharge/orders',
+    method: 'post',
+    data,
+  })
+}
+
 export function retryTask(taskId) {
   return request({
     url: `/api/tasks/${taskId}/retry`,

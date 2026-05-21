@@ -12,7 +12,7 @@ import 'file_utils.dart';
 class VideoSaveHelper {
   VideoSaveHelper._();
 
-  static const String albumName = '拾光视频';
+  static const String albumName = '赛隆视创';
 
   static Future<void> saveRemoteVideoToGallery({
     required ApiService apiService,

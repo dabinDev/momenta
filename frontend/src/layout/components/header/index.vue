@@ -39,8 +39,8 @@ const route = useRoute()
   border: 1px solid var(--shell-border);
   border-radius: 20px;
   background:
-    linear-gradient(135deg, rgba(255, 250, 247, 0.82), rgba(247, 249, 255, 0.76)),
-    rgba(255, 250, 247, 0.72);
+    linear-gradient(135deg, rgba(247, 252, 255, 0.82), rgba(239, 248, 255, 0.76)),
+    rgba(247, 252, 255, 0.72);
   box-shadow: var(--soft-shadow);
   backdrop-filter: blur(22px);
 }
