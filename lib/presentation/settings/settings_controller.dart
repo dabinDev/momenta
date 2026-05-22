@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/constants.dart';
 import '../../app/routes.dart';
 import '../../core/services/download_manager_service.dart';
+import '../../core/utils/legal_url_launcher.dart';
 import '../../core/utils/snackbar_helper.dart';
 import '../../data/api/api_service.dart';
 import '../../data/models/app_update_info_model.dart';
@@ -75,6 +76,10 @@ class SettingsController extends GetxController {
 
   void openInviteCenter() {
     Get.toNamed(AppRoutes.inviteCenter);
+  }
+
+  Future<void> openPolicy(LegalDocument document) {
+    return openLegalDocument(document);
   }
 
   Future<void> logout() async {

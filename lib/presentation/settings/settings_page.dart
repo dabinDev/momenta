@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../app/theme.dart';
+import '../../core/utils/legal_url_launcher.dart';
 import '../../data/models/user_profile_model.dart';
 import '../../shared/widgets/app_page_scaffold.dart';
 import '../../shared/widgets/primary_button.dart';
@@ -212,6 +213,42 @@ class _BasicInfoCard extends StatelessWidget {
                       ? '已完成 ${controller.downloadManager.completedCount} 项'
                       : '查看本地下载视频'),
               onTap: controller.openDownloadManager,
+              trailing: '查看',
+            ),
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+            _InfoRow(
+              label: '隐私政策',
+              value: '查看个人信息处理规则',
+              onTap: () => controller.openPolicy(LegalDocument.privacyPolicy),
+              trailing: '查看',
+            ),
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+            _InfoRow(
+              label: '用户协议',
+              value: '查看服务使用条款',
+              onTap: () => controller.openPolicy(LegalDocument.userAgreement),
+              trailing: '查看',
+            ),
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+            _InfoRow(
+              label: '账号注销',
+              value: '查看注销流程和处理规则',
+              onTap: () =>
+                  controller.openPolicy(LegalDocument.accountCancellation),
+              trailing: '查看',
+            ),
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+            _InfoRow(
+              label: '个性化管理',
+              value: '查看推荐与个性化说明',
+              onTap: () => controller.openPolicy(LegalDocument.personalization),
+              trailing: '查看',
+            ),
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+            _InfoRow(
+              label: '儿童隐私',
+              value: '查看儿童个人信息保护规则',
+              onTap: () => controller.openPolicy(LegalDocument.childrenPrivacy),
               trailing: '查看',
             ),
             const SizedBox(height: 16),

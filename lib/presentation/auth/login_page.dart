@@ -5,6 +5,7 @@ import '../../app/constants.dart';
 import '../../app/theme.dart';
 import '../../shared/widgets/app_backdrop.dart';
 import '../../shared/widgets/app_brand_mark.dart';
+import '../../shared/widgets/legal_consent_notice.dart';
 import '../../shared/widgets/large_text_field.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'login_controller.dart';
@@ -186,7 +187,13 @@ class _LoginForm extends GetView<LoginController> {
               autofillHints: const <String>[AutofillHints.password],
               onSubmitted: (_) => controller.submit(),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            LegalConsentNotice(
+              agreed: controller.hasAgreedLegal,
+              onChanged: controller.updateLegalAgreement,
+              compact: true,
+            ),
+            const SizedBox(height: 16),
             Obx(
               () => PrimaryButton(
                 label: controller.isSubmitting.value ? '登录中...' : '登录',

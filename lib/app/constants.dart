@@ -2,6 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appTitle = '赛隆视创';
+  static const String companyName = '苏州慧光智能科技有限公司';
   static const String appVersion = '1.3.6';
   static const String appBuildNumber = '10';
   static const String releasePlatform = 'android';
@@ -14,6 +15,15 @@ class AppConstants {
   );
   static const String serverBaseUrl = authServerBaseUrl;
   static const String legacyServerBaseUrl = '';
+  static const String legalBaseUrl = 'https://www.cylonai.cn';
+  static const String privacyPolicyUrl = '$legalBaseUrl/privacy.html';
+  static const String userAgreementUrl = '$legalBaseUrl/user-agreement.html';
+  static const String childrenPrivacyUrl =
+      '$legalBaseUrl/children-privacy.html';
+  static const String accountCancellationUrl =
+      '$legalBaseUrl/account-cancellation.html';
+  static const String personalizationPolicyUrl =
+      '$legalBaseUrl/personalization.html';
   static const int maxImages = 3;
   static const int pollingIntervalSeconds = 3;
   static const int maxPollingTimes = 180;

@@ -21,13 +21,15 @@ class RegisterController extends GetxController {
   final TextEditingController confirmPasswordController =
       TextEditingController();
   final RxBool isSubmitting = false.obs;
+  final RxBool hasAgreedLegal = false.obs;
 
   @override
   void onInit() {
     super.onInit();
-    final Map<String, dynamic>? arguments = Get.arguments is Map<String, dynamic>
-        ? Get.arguments as Map<String, dynamic>
-        : null;
+    final Map<String, dynamic>? arguments =
+        Get.arguments is Map<String, dynamic>
+            ? Get.arguments as Map<String, dynamic>
+            : null;
     final String inviteCode =
         (arguments?['inviteCode'] as String?)?.trim() ?? '';
     if (inviteCode.isNotEmpty) {
@@ -52,6 +54,10 @@ class RegisterController extends GetxController {
     final String password = passwordController.text.trim();
     final String confirmPassword = confirmPasswordController.text.trim();
 
+    if (!hasAgreedLegal.value) {
+      SnackbarHelper.error('请先阅读并同意用户协议和隐私政策');
+      return;
+    }
     if (username.isEmpty ||
         email.isEmpty ||
         inviteCode.isEmpty ||
@@ -90,11 +96,16 @@ class RegisterController extends GetxController {
   }
 
   Future<void> openInviteScanner() async {
-    final String? scannedCode = await Get.to<String>(() => const InviteCodeScannerPage());
+    final String? scannedCode =
+        await Get.to<String>(() => const InviteCodeScannerPage());
     if (scannedCode != null && scannedCode.trim().isNotEmpty) {
       inviteCodeController.text = scannedCode.trim();
       SnackbarHelper.success('邀请码已自动填入');
     }
+  }
+
+  void updateLegalAgreement(bool value) {
+    hasAgreedLegal.value = value;
   }
 
   String _readError(Object error, {required String fallback}) {
