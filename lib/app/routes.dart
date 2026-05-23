@@ -26,6 +26,7 @@ import '../presentation/settings/settings_binding.dart';
 import '../presentation/settings/settings_page.dart';
 import '../presentation/shell/main_shell_binding.dart';
 import '../presentation/shell/main_shell_page.dart';
+import '../presentation/privacy/privacy_consent_page.dart';
 import '../presentation/video_player/video_player_binding.dart';
 import '../presentation/video_player/video_player_page.dart';
 
@@ -33,6 +34,7 @@ class AppRoutes {
   AppRoutes._();
 
   static const String launch = '/';
+  static const String privacyConsent = '/privacy-consent';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
@@ -56,6 +58,10 @@ class AppPages {
     GetPage<dynamic>(
       name: AppRoutes.launch,
       page: LaunchPage.new,
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.privacyConsent,
+      page: PrivacyConsentPage.new,
     ),
     GetPage<dynamic>(
       name: AppRoutes.login,

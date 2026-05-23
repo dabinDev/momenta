@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../core/services/privacy_consent_service.dart';
 import '../core/services/local_storage_service.dart';
 import '../core/services/secure_storage_service.dart';
 import '../core/services/download_manager_service.dart';
@@ -16,6 +17,10 @@ import '../domain/repositories/video_repository.dart';
 import '../presentation/auth/auth_controller.dart';
 
 class AppBinding extends Bindings {
+  static bool shouldInitialize(PrivacyConsentService consentService) {
+    return consentService.hasConsented;
+  }
+
   @override
   void dependencies() {
     Get.put(LocalStorageService(), permanent: true);

@@ -6,15 +6,33 @@ import 'app/app_binding.dart';
 import 'app/constants.dart';
 import 'app/routes.dart';
 import 'app/theme.dart';
+import 'core/services/privacy_consent_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
-  runApp(const SilverVideoAssistantApp());
+  final PrivacyConsentService privacyConsentService = PrivacyConsentService();
+  Get.put<PrivacyConsentService>(privacyConsentService, permanent: true);
+  final bool canInitializeApp =
+      AppBinding.shouldInitialize(privacyConsentService);
+  runApp(
+    SilverVideoAssistantApp(
+      initialRoute:
+          canInitializeApp ? AppRoutes.launch : AppRoutes.privacyConsent,
+      initialBinding: canInitializeApp ? AppBinding() : null,
+    ),
+  );
 }
 
 class SilverVideoAssistantApp extends StatelessWidget {
-  const SilverVideoAssistantApp({super.key});
+  const SilverVideoAssistantApp({
+    super.key,
+    required this.initialRoute,
+    this.initialBinding,
+  });
+
+  final String initialRoute;
+  final Bindings? initialBinding;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +40,8 @@ class SilverVideoAssistantApp extends StatelessWidget {
       title: AppConstants.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      initialBinding: AppBinding(),
-      initialRoute: AppRoutes.launch,
+      initialBinding: initialBinding,
+      initialRoute: initialRoute,
       getPages: AppPages.pages,
     );
   }
