@@ -1,0 +1,9 @@
+{
+  "desc": "Momenta mini program sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

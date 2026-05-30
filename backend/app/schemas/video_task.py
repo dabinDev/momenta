@@ -14,6 +14,7 @@ class PromptGenerateIn(TextTransformIn):
 
 
 class VideoTaskCreateIn(BaseModel):
+    task_source: str | None = Field(default=None, description="Client source", max_length=20)
     input_text: str | None = Field(default=None, description="Original input text")
     polished_text: str | None = Field(default=None, description="Polished text")
     prompt: str = Field(description="Prompt used for generation", min_length=1, max_length=8000)
@@ -32,6 +33,7 @@ class VideoTaskCreateIn(BaseModel):
 
 
 class StarterVideoTaskCreateIn(BaseModel):
+    task_source: str | None = Field(default=None, description="Client source", max_length=20)
     input_text: str | None = Field(default=None, description="Original input text")
     prompt: str | None = Field(
         default=None,
@@ -68,6 +70,7 @@ class StarterVideoTaskCreateIn(BaseModel):
 
 
 class CustomVideoTaskCreateIn(BaseModel):
+    task_source: str | None = Field(default=None, description="Client source", max_length=20)
     input_text: str | None = Field(default=None, description="Original input text")
     prompt: str | None = Field(
         default=None,

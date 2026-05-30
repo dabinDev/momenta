@@ -1,0 +1,203 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="top-hero glass-card glass-card--accent">
+        <view class="top-hero__head">
+          <view class="top-hero__copy">
+            <text class="hero-kicker">AI CREATION</text>
+            <text class="hero-title">创作工作台</text>
+            <text class="hero-copy">{{modeInfo.title}}</text>
+          </view>
+          <view class="brand-mark brand-mark--sm">
+            <image class="brand-mark__image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+          </view>
+        </view>
+
+        <text class="section-copy">{{modeInfo.subtitle}}</text>
+
+        <view wx:if="{{modeInfo.highlights.length}}" class="eyebrow-row">
+          <text wx:for="{{modeInfo.highlights}}" wx:key="*this" class="eyebrow-pill eyebrow-pill--sky">{{item}}</text>
+        </view>
+      </view>
+
+      <scroll-view scroll-x enable-flex class="mode-scroll">
+        <view class="pill-tabs mode-tabs">
+          <button
+            wx:for="{{modes}}"
+            wx:key="code"
+            class="{{activeMode === item.code ? 'pill-button--active' : 'pill-button--ghost'}}"
+            data-mode="{{item.code}}"
+            bindtap="onModeChange"
+          >
+            {{item.label || item.title || item.code}}
+          </button>
+        </view>
+      </scroll-view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">创作内容</text>
+            <text class="section-copy">先输入内容，再调用语音转写、AI 校准和英文提示词生成。整体布局对齐 Flutter App 的双卡工作区。</text>
+          </view>
+          <view class="section-icon">TXT</view>
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">输入内容</text>
+          <textarea class="field-textarea" data-field="inputText" value="{{form.inputText}}" bindinput="onFieldInput" placeholder="请输入你想创作的视频主题、文案、口播或脚本方向" />
+        </view>
+
+        <view wx:if="{{activeMode !== 'simple'}}" class="field-group">
+          <text class="field-label">参考视频链接</text>
+          <input class="field-input" data-field="referenceLink" value="{{form.referenceLink}}" bindinput="onFieldInput" placeholder="例如：https://..." />
+        </view>
+
+        <view class="action-grid">
+          <button class="secondary-button" loading="{{transcribing}}" bindtap="transcribeVoice">语音转文字</button>
+          <button class="secondary-button" loading="{{correcting}}" bindtap="correctText">AI 校准</button>
+          <button class="secondary-button" loading="{{prompting}}" bindtap="generatePrompt">生成提示词</button>
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">英文提示词</text>
+          <text class="field-hint">生成后你依然可以继续手动调整，用于提交给视频模型。</text>
+          <textarea class="field-textarea" data-field="prompt" value="{{form.prompt}}" bindinput="onFieldInput" placeholder="请输入或通过上方按钮自动生成英文提示词" />
+        </view>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">素材与生成</text>
+            <text class="section-copy">这里保留 App 的模板、图片、时长与参考视频逻辑，用更适合小程序的卡片层级重排。</text>
+          </view>
+          <view class="section-icon section-icon--sky">GEN</view>
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">视频时长</text>
+          <view class="pill-tabs">
+            <button
+              wx:for="{{durations}}"
+              wx:key="*this"
+              class="{{form.duration === item ? 'pill-button--active' : 'pill-button--ghost'}}"
+              data-duration="{{item}}"
+              bindtap="onDurationTap"
+            >
+              {{item}} 秒
+            </button>
+          </view>
+        </view>
+
+        <view class="field-group">
+          <view class="upload-head">
+            <text class="field-label">参考图片</text>
+            <text class="field-hint">最多 3 张，建议上传主体清晰、色调统一的图片。</text>
+          </view>
+
+          <view class="upload-grid">
+            <view wx:for="{{uploadedImages}}" wx:key="path" class="upload-card">
+              <image class="upload-image" src="{{item.url || item.path}}" mode="aspectFill" />
+              <view class="upload-card__body">
+                <text class="upload-card__name">{{item.name || '已上传图片'}}</text>
+                <button class="ghost-button upload-card__remove" data-index="{{index}}" bindtap="removeImage">移除</button>
+              </view>
+            </view>
+
+            <button wx:if="{{uploadedImages.length < 3}}" class="upload-placeholder" bindtap="chooseImages">
+              <text class="upload-placeholder__plus">+</text>
+              <text class="upload-placeholder__title">添加图片</text>
+              <text class="upload-placeholder__copy">延续 App 的素材区卡片感</text>
+            </button>
+          </view>
+        </view>
+
+        <view wx:if="{{activeMode === 'custom'}}" class="field-group">
+          <text class="field-label">视频模板</text>
+          <view class="template-list">
+            <button
+              wx:for="{{videoTemplates}}"
+              wx:key="key"
+              class="template-card {{form.selectedVideoTemplateKey === item.key ? 'template-card--active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="onTemplateTap"
+            >
+              <view class="template-card__head">
+                <text class="template-card__title">{{item.name}}</text>
+                <text class="status-pill status-pill--info">{{form.selectedVideoTemplateKey === item.key ? '已选择' : '模板'}}</text>
+              </view>
+              <text class="template-card__copy">{{item.description || '沿用后端模板能力，由小程序侧补齐展示层。'}}</text>
+            </button>
+          </view>
+        </view>
+
+        <view wx:if="{{activeMode === 'custom'}}" class="field-group">
+          <text class="field-label">参考视频</text>
+          <view class="reference-video-card">
+            <view class="reference-video-card__meta">
+              <text class="reference-video-card__title">{{referenceVideo.name || '尚未选择参考视频'}}</text>
+              <text class="field-hint">{{referenceVideo.name ? '已准备在提交任务时一起上传给后端。' : '可选，用于辅助模板跟随节奏与结构。'}}</text>
+            </view>
+            <button class="secondary-button" loading="{{uploadingReferenceVideo}}" bindtap="chooseReferenceVideo">{{referenceVideo.name ? '重新选择参考视频' : '选择参考视频'}}</button>
+          </view>
+        </view>
+
+        <button class="primary-button" loading="{{submitting}}" bindtap="submitTask">提交生成任务</button>
+      </view>
+
+      <view wx:if="{{currentTask}}" class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">当前任务</text>
+            <text class="section-copy">实时查看生成状态、积分提示和最终结果入口。</text>
+          </view>
+          <view class="status-pill {{currentTask.status === 'completed' ? 'status-pill--success' : (currentTask.status === 'failed' ? 'status-pill--danger' : 'status-pill--info')}}">
+            {{currentTask.status}}
+          </view>
+        </view>
+
+        <text class="section-copy">{{currentTask.display_text || currentTask.displayText || currentTask.prompt || '--'}}</text>
+        <text wx:if="{{currentTaskPointsLabel}}" class="field-hint">{{currentTaskPointsLabel}}</text>
+        <text wx:if="{{currentTask.error_message || currentTask.errorMessage}}" class="field-hint">{{currentTask.error_message || currentTask.errorMessage}}</text>
+
+        <button wx:if="{{currentTask.status === 'completed'}}" class="secondary-button" bindtap="openCurrentPreview">预览生成结果</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{quickAuthSheet.visible}}" class="quick-auth-sheet">
+    <view class="quick-auth-sheet__mask" bindtap="cancelQuickAuthSheet"></view>
+    <view class="quick-auth-sheet__panel">
+      <view class="quick-auth-sheet__body">
+        <view class="quick-auth-sheet__head">
+          <view class="quick-auth-sheet__copy">
+            <text class="quick-auth-sheet__kicker">QUICK SIGN-IN</text>
+            <text class="quick-auth-sheet__title">{{quickAuthSheet.title}}</text>
+            <text class="quick-auth-sheet__content">{{quickAuthSheet.content}}</text>
+          </view>
+          <view class="quick-auth-sheet__mark">
+            <image class="quick-auth-sheet__mark-image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+          </view>
+        </view>
+
+        <view class="quick-auth-sheet__feature-row">
+          <text class="quick-auth-sheet__feature">微信快捷登录</text>
+          <text class="quick-auth-sheet__feature">自动回到当前功能</text>
+          <text class="quick-auth-sheet__feature">支持分享邀请码</text>
+        </view>
+
+        <view class="quick-auth-sheet__actions">
+          <button class="primary-button" bindtap="confirmQuickAuthSheet">{{quickAuthSheet.confirmText}}</button>
+          <button class="ghost-button" bindtap="cancelQuickAuthSheet">{{quickAuthSheet.cancelText}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

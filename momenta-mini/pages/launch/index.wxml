@@ -1,0 +1,32 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack" style="padding-top: 160rpx;">
+      <view class="brand-lockup">
+        <view class="brand-mark">
+          <image class="brand-mark__image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+        </view>
+        <view class="brand-copy">
+          <text class="brand-kicker">AURORA BLUE</text>
+          <text class="brand-title">赛隆视创</text>
+          <text class="brand-subtitle">正在为你准备蓝色科技风创作工作台</text>
+        </view>
+      </view>
+
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">STARTING</text>
+        <text class="hero-title">小程序正在进入首页</text>
+        <text class="hero-copy">系统会先打开首页与三个 Tab。需要真正创作或查看隐私数据时，再进入登录或邀请码激活流程。</text>
+        <view class="eyebrow-row">
+          <text class="eyebrow-pill eyebrow-pill--sky">微信优先</text>
+          <text class="eyebrow-pill eyebrow-pill--jade">邀请激活</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,35 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">VIDEO PREVIEW</text>
+        <text class="hero-title">视频预览与保存</text>
+        <text class="hero-copy">在这里直接预览生成结果，并把当前任务视频下载保存到系统相册。</text>
+      </view>
+
+      <view class="glass-card video-shell">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">当前生成结果</text>
+            <text class="section-copy">任务编号 {{taskId || '--'}}，预览页同时保留分享能力，方便继续回看。</text>
+          </view>
+          <view class="section-icon section-icon--coral">MP4</view>
+        </view>
+
+        <view class="video-frame">
+          <video src="{{url}}" controls></video>
+        </view>
+
+        <text class="section-note">如果相册保存失败，通常和小程序相册权限有关，重新授权后即可再次尝试。</text>
+
+        <button class="secondary-button" loading="{{downloading}}" bindtap="downloadAndSave">下载并保存到相册</button>
+      </view>
+    </view>
+  </view>
+</view>

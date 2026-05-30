@@ -474,6 +474,26 @@ async def _ensure_sqlite_schema(connection):
             """
         )
 
+    wechat_identity_tables = await connection.execute_query_dict(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='wechat_identity'"
+    )
+    if not wechat_identity_tables:
+        statements.append(
+            """
+            CREATE TABLE "wechat_identity" (
+              "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+              "openid" VARCHAR(128) NOT NULL UNIQUE,
+              "unionid" VARCHAR(128),
+              "user_id" BIGINT,
+              "session_key" VARCHAR(255) NOT NULL DEFAULT '',
+              "profile" JSON,
+              "last_login_at" TIMESTAMP,
+              "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+
     statements.extend(
         [
             'CREATE INDEX IF NOT EXISTS "idx_invite_code_code" ON "invite_code" ("code");',
@@ -486,6 +506,8 @@ async def _ensure_sqlite_schema(connection):
             'CREATE INDEX IF NOT EXISTS "idx_point_ledger_task_id" ON "point_ledger" ("task_id");',
             'CREATE INDEX IF NOT EXISTS "idx_recharge_order_user_id" ON "recharge_order" ("user_id");',
             'CREATE INDEX IF NOT EXISTS "idx_recharge_order_status" ON "recharge_order" ("status");',
+            'CREATE INDEX IF NOT EXISTS "idx_wechat_identity_openid" ON "wechat_identity" ("openid");',
+            'CREATE INDEX IF NOT EXISTS "idx_wechat_identity_user_id" ON "wechat_identity" ("user_id");',
         ]
     )
 
@@ -689,6 +711,33 @@ async def _ensure_mysql_schema(connection):
               UNIQUE KEY `uid_recharge_order_order_no` (`order_no`),
               KEY `idx_recharge_order_user_id` (`user_id`),
               KEY `idx_recharge_order_status` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """
+        )
+
+    wechat_identity_tables = await connection.execute_query_dict(
+        f"""
+        SELECT TABLE_NAME AS name
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = '{current_db}' AND TABLE_NAME = 'wechat_identity'
+        """
+    )
+    if not wechat_identity_tables:
+        await connection.execute_script(
+            """
+            CREATE TABLE `wechat_identity` (
+              `id` BIGINT NOT NULL AUTO_INCREMENT,
+              `openid` VARCHAR(128) NOT NULL,
+              `unionid` VARCHAR(128) NULL,
+              `user_id` BIGINT NULL,
+              `session_key` VARCHAR(255) NOT NULL DEFAULT '',
+              `profile` JSON NULL,
+              `last_login_at` DATETIME(6) NULL,
+              `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+              `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uid_wechat_identity_openid` (`openid`),
+              KEY `idx_wechat_identity_user_id` (`user_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """
         )

@@ -1,0 +1,60 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">INVITE CENTER</text>
+        <text class="hero-title">邀请中心</text>
+        <text class="hero-copy">把你的专属邀请码分享给好友，对方通过微信快捷注册进入赛隆视创后，邀请关系会自动绑定到当前账号。</text>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">我的邀请码</text>
+            <text class="section-copy">邀请码、邀请记录和活动资格全部以当前后端配置为准，填写正确邀请码的用户才参与积分邀请活动。</text>
+          </view>
+          <view class="section-icon section-icon--jade">INV</view>
+        </view>
+
+        <view class="meta-chips">
+          <text class="meta-chip">邀请码：{{overview.primary_invite_code.code || '--'}}</text>
+          <text class="meta-chip">已邀请：{{overview.summary.total_invited_users || 0}} 人</text>
+        </view>
+
+        <view class="grid-two">
+          <button class="secondary-button" bindtap="copyInviteCode">复制邀请码</button>
+          <button class="ghost-button" bindtap="copyInviteLink">复制分享路径</button>
+        </view>
+
+        <button class="primary-button" open-type="share">立即分享给好友</button>
+      </view>
+
+      <view wx:if="{{overview.invited_users && overview.invited_users.length}}" class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">邀请记录</text>
+            <text class="section-copy">这里会展示已通过你的分享进入并完成注册的用户列表。</text>
+          </view>
+          <view class="section-icon section-icon--sky">LOG</view>
+        </view>
+
+        <view wx:for="{{overview.invited_users}}" wx:key="id" class="mini-panel stack">
+          <text class="mini-panel__title">{{item.alias || item.username || '新注册用户'}}</text>
+          <text class="mini-panel__copy">{{item.phone || item.email || '暂未同步联系方式'}}</text>
+        </view>
+      </view>
+
+      <view wx:else class="glass-card empty-state">
+        <view class="empty-state__icon">INV</view>
+        <text class="empty-state__title">还没有邀请记录</text>
+        <text class="empty-state__copy">先把邀请码分享出去，好友完成快捷注册后，这里会自动同步邀请结果。</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,131 @@
+<svg width="1440" height="1120" viewBox="0 0 1440 1120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="40" x2="1320" y2="1020" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FBFF"/>
+      <stop offset="0.4" stop-color="#E5F5FF"/>
+      <stop offset="1" stop-color="#F2FCFF"/>
+    </linearGradient>
+    <linearGradient id="cardA" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#EAF6FF" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cardB" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0F4DBC" stop-opacity="0.98"/>
+      <stop offset="0.55" stop-color="#267DFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#4ED6F7" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cardC" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#F2FAFF" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="button" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#2A65F8"/>
+      <stop offset="0.52" stop-color="#3894FF"/>
+      <stop offset="1" stop-color="#42D8F5"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#1A5FD6" flood-opacity="0.18"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#2470E6" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1440" height="1120" fill="url(#bg)"/>
+  <circle cx="180" cy="168" r="160" fill="#6DBBFF" fill-opacity="0.16"/>
+  <circle cx="1260" cy="230" r="220" fill="#4AD7F2" fill-opacity="0.14"/>
+  <circle cx="1180" cy="960" r="180" fill="#2C69FA" fill-opacity="0.08"/>
+
+  <text x="88" y="88" fill="#245ED6" font-size="28" font-family="Arial, PingFang SC, Microsoft YaHei" letter-spacing="4">SAILONG AI MINI</text>
+  <text x="88" y="132" fill="#132238" font-size="58" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">登录页视觉方向预览</text>
+  <text x="88" y="178" fill="#5E718A" font-size="26" font-family="Arial, PingFang SC, Microsoft YaHei">对比重点：品牌科技感、主按钮重心、邀请码区层次，以及和你主 App 蓝色渐变风格的一致性。</text>
+
+  <g transform="translate(74 240)">
+    <text x="128" y="0" text-anchor="middle" fill="#132238" font-size="36" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">A. 轻玻璃卡</text>
+    <text x="128" y="34" text-anchor="middle" fill="#5E718A" font-size="20" font-family="Arial, PingFang SC, Microsoft YaHei">稳妥、清爽、延续当前版本</text>
+    <rect x="0" y="58" rx="46" ry="46" width="256" height="632" fill="#FDFEFF" stroke="#D7ECFF" stroke-width="3" filter="url(#soft)"/>
+    <rect x="18" y="88" width="220" height="128" rx="30" fill="url(#cardA)" stroke="#E3F1FF"/>
+    <rect x="36" y="106" width="54" height="54" rx="18" fill="#FFFFFF" filter="url(#soft)"/>
+    <text x="102" y="122" fill="#2A65F8" font-size="14" font-family="Arial">SAILONG AI</text>
+    <text x="102" y="152" fill="#132238" font-size="26" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">微信一键登录</text>
+    <text x="36" y="248" fill="#6A7E98" font-size="16" font-family="Arial, PingFang SC, Microsoft YaHei">已识别分享邀请码</text>
+    <rect x="32" y="264" width="192" height="72" rx="24" fill="#F3FBF8" stroke="#CBEDE5"/>
+    <text x="48" y="292" fill="#1D8F82" font-size="14" font-family="Arial, PingFang SC, Microsoft YaHei">INVITE</text>
+    <text x="48" y="318" fill="#132238" font-size="24" font-weight="700" font-family="Arial">INV 9284</text>
+    <rect x="32" y="372" width="192" height="62" rx="22" fill="url(#button)" filter="url(#shadow)"/>
+    <text x="128" y="410" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">微信一键登录</text>
+    <rect x="32" y="456" width="192" height="232" rx="30" fill="#FFFFFF" stroke="#DDEEFF"/>
+    <text x="48" y="492" fill="#132238" font-size="22" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">补充邀请码</text>
+    <rect x="48" y="522" width="160" height="48" rx="18" fill="#F5FAFF" stroke="#CDE0F4"/>
+    <rect x="48" y="588" width="160" height="48" rx="18" fill="#F5FAFF" stroke="#CDE0F4"/>
+    <text x="128" y="662" text-anchor="middle" fill="#6A7E98" font-size="15" font-family="Arial, PingFang SC, Microsoft YaHei">按钮和表单比较克制</text>
+  </g>
+
+  <g transform="translate(428 240)">
+    <text x="128" y="0" text-anchor="middle" fill="#132238" font-size="36" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">B. 深蓝旗舰感</text>
+    <text x="128" y="34" text-anchor="middle" fill="#5E718A" font-size="20" font-family="Arial, PingFang SC, Microsoft YaHei">品牌更强、质感更像主 App</text>
+    <rect x="0" y="58" rx="46" ry="46" width="256" height="632" fill="#FDFEFF" stroke="#CFE3FF" stroke-width="3" filter="url(#soft)"/>
+    <rect x="18" y="86" width="220" height="214" rx="34" fill="url(#cardB)" filter="url(#shadow)"/>
+    <circle cx="194" cy="126" r="36" fill="rgba(255,255,255,0.18)"/>
+    <text x="40" y="128" fill="#CFE3FF" font-size="14" font-family="Arial" letter-spacing="2">QUICK SIGN-IN</text>
+    <text x="40" y="176" fill="#FFFFFF" font-size="30" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">微信一键登录</text>
+    <text x="40" y="214" fill="#E7F2FF" font-size="16" font-family="Arial, PingFang SC, Microsoft YaHei">登录成功后自动回到</text>
+    <text x="40" y="238" fill="#E7F2FF" font-size="16" font-family="Arial, PingFang SC, Microsoft YaHei">刚才点击的功能入口</text>
+    <rect x="38" y="258" width="120" height="24" rx="12" fill="rgba(255,255,255,0.18)"/>
+    <text x="98" y="274" text-anchor="middle" fill="#FFFFFF" font-size="12" font-family="Arial, PingFang SC, Microsoft YaHei">自动识别邀请码</text>
+    <rect x="30" y="328" width="196" height="88" rx="28" fill="#FFFFFF" filter="url(#soft)"/>
+    <text x="48" y="358" fill="#2A65F8" font-size="14" font-family="Arial, PingFang SC, Microsoft YaHei">分享进入</text>
+    <text x="48" y="392" fill="#132238" font-size="26" font-weight="700" font-family="Arial">INV 9284</text>
+    <rect x="30" y="442" width="196" height="66" rx="24" fill="url(#button)" filter="url(#shadow)"/>
+    <text x="128" y="483" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">微信一键登录</text>
+    <rect x="30" y="526" width="196" height="140" rx="30" fill="#F9FCFF" stroke="#D6E9FF"/>
+    <text x="48" y="560" fill="#132238" font-size="22" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">需要时再展开激活</text>
+    <rect x="48" y="584" width="160" height="44" rx="16" fill="#FFFFFF" stroke="#CDE0F4"/>
+    <text x="48" y="652" fill="#6A7E98" font-size="15" font-family="Arial, PingFang SC, Microsoft YaHei">视觉重心最集中，品牌感最强</text>
+  </g>
+
+  <g transform="translate(782 240)">
+    <text x="128" y="0" text-anchor="middle" fill="#132238" font-size="36" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">C. 双层工作台</text>
+    <text x="128" y="34" text-anchor="middle" fill="#5E718A" font-size="20" font-family="Arial, PingFang SC, Microsoft YaHei">信息更全，但比 A/B 更复杂</text>
+    <rect x="0" y="58" rx="46" ry="46" width="256" height="632" fill="#FDFEFF" stroke="#D7ECFF" stroke-width="3" filter="url(#soft)"/>
+    <rect x="18" y="88" width="220" height="144" rx="30" fill="url(#cardC)" stroke="#DCEEFF"/>
+    <text x="38" y="122" fill="#2A65F8" font-size="14" font-family="Arial">SAILONG AI</text>
+    <text x="38" y="160" fill="#132238" font-size="28" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">快捷登录主流程</text>
+    <rect x="34" y="188" width="88" height="22" rx="11" fill="#EAF4FF"/>
+    <rect x="128" y="188" width="102" height="22" rx="11" fill="#E5FBF7"/>
+    <rect x="18" y="256" width="220" height="156" rx="30" fill="#FFFFFF" stroke="#DCEEFF"/>
+    <text x="38" y="292" fill="#132238" font-size="22" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">分享邀请码卡</text>
+    <rect x="38" y="314" width="180" height="54" rx="18" fill="#F3FBF8" stroke="#CBEDE5"/>
+    <rect x="18" y="436" width="220" height="232" rx="30" fill="#FFFFFF" stroke="#DCEEFF"/>
+    <text x="38" y="472" fill="#132238" font-size="22" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">邀请码激活区</text>
+    <rect x="38" y="500" width="180" height="46" rx="16" fill="#F5FAFF" stroke="#CDE0F4"/>
+    <rect x="38" y="562" width="180" height="46" rx="16" fill="#F5FAFF" stroke="#CDE0F4"/>
+    <rect x="38" y="620" width="180" height="46" rx="16" fill="url(#button)"/>
+    <text x="128" y="649" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">继续完成注册</text>
+    <text x="128" y="692" text-anchor="middle" fill="#6A7E98" font-size="15" font-family="Arial, PingFang SC, Microsoft YaHei">层次清楚，但操作感偏重</text>
+  </g>
+
+  <g transform="translate(1136 240)">
+    <text x="128" y="0" text-anchor="middle" fill="#132238" font-size="36" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">建议方向</text>
+    <text x="128" y="34" text-anchor="middle" fill="#5E718A" font-size="20" font-family="Arial, PingFang SC, Microsoft YaHei">优先推荐 B，再吸收 A 的克制感</text>
+    <rect x="0" y="58" rx="38" ry="38" width="256" height="632" fill="#FFFFFF" fill-opacity="0.7" stroke="#D9ECFF" stroke-width="3"/>
+    <text x="28" y="110" fill="#245ED6" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">推荐理由</text>
+    <text x="28" y="150" fill="#132238" font-size="28" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">B 最像赛隆视创主 App</text>
+    <text x="28" y="196" fill="#5E718A" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">1. 顶部深蓝 Hero 更有品牌识别度</text>
+    <text x="28" y="228" fill="#5E718A" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">2. 主按钮更有“核心操作”感</text>
+    <text x="28" y="260" fill="#5E718A" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">3. 邀请码状态卡可做得更精致</text>
+    <text x="28" y="292" fill="#5E718A" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">4. 激活区可以继续保持按需展开</text>
+
+    <rect x="26" y="340" width="204" height="108" rx="28" fill="url(#cardB)" filter="url(#shadow)"/>
+    <text x="46" y="374" fill="#CFE3FF" font-size="13" font-family="Arial">FLAGSHIP FEEL</text>
+    <text x="46" y="410" fill="#FFFFFF" font-size="28" font-weight="700" font-family="Arial, PingFang SC, Microsoft YaHei">品牌感更强</text>
+    <text x="46" y="438" fill="#EAF3FF" font-size="16" font-family="Arial, PingFang SC, Microsoft YaHei">更接近你主 App 的科技蓝</text>
+
+    <text x="28" y="502" fill="#245ED6" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">建议怎么落地</text>
+    <text x="28" y="540" fill="#132238" font-size="18" font-family="Arial, PingFang SC, Microsoft YaHei">主结构用 B</text>
+    <text x="28" y="570" fill="#5E718A" font-size="17" font-family="Arial, PingFang SC, Microsoft YaHei">输入框和留白参考 A</text>
+    <text x="28" y="600" fill="#5E718A" font-size="17" font-family="Arial, PingFang SC, Microsoft YaHei">避免 C 那种“又像注册页”的堆叠感</text>
+  </g>
+
+  <text x="720" y="1050" text-anchor="middle" fill="#6E819A" font-size="22" font-family="Arial, PingFang SC, Microsoft YaHei">你看完之后，直接告诉我选 A / B / C，或者说“B 为主，A 的输入框”这种组合也可以。</text>
+</svg>

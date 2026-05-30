@@ -1,0 +1,46 @@
+@import "../../app.wxss";
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.stat-card {
+  min-height: 172rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.stat-card__value {
+  font-size: 46rpx;
+  font-weight: 800;
+  color: #132238;
+}
+
+.stat-card__label {
+  font-size: 24rpx;
+  color: #5e718a;
+}
+
+.history-item__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.history-item__copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.history-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12rpx;
+}

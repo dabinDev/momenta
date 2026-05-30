@@ -1,0 +1,35 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack auth-shell">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">LEGACY ACCESS</text>
+        <text class="hero-title">旧账号辅助注册</text>
+        <text class="hero-copy">这个页面仅用于兼容旧账号体系。小程序主流程仍然建议优先使用微信快捷登录与分享邀请码注册。</text>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="field-group" wx:for="{{['username','email','password','invite_code','alias','phone']}}" wx:key="*this">
+          <text class="field-label">
+            {{item === 'username' ? '用户名' : item === 'email' ? '邮箱' : item === 'password' ? '密码' : item === 'invite_code' ? '邀请码' : item === 'alias' ? '昵称' : '手机号'}}
+          </text>
+          <input
+            class="field-input"
+            password="{{item === 'password'}}"
+            data-field="{{item}}"
+            value="{{form[item]}}"
+            bindinput="onFieldInput"
+            placeholder="{{item === 'invite_code' ? '请输入邀请码' : ''}}"
+          />
+        </view>
+
+        <button class="primary-button" loading="{{submitting}}" bindtap="submit">提交注册</button>
+      </view>
+    </view>
+  </view>
+</view>

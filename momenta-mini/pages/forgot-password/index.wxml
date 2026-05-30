@@ -1,0 +1,46 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack auth-shell">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">LEGACY ACCESS</text>
+        <text class="hero-title">旧账号密码找回</text>
+        <text class="hero-copy">这个页面只保留给历史账号体系使用。小程序主流程仍然建议优先使用微信快捷登录，不让用户感知复杂注册流程。</text>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">重置旧账号密码</text>
+            <text class="section-copy">填写用户名、邮箱和新密码即可完成重置。完成后仍可继续使用微信快捷登录进入系统。</text>
+          </view>
+          <view class="section-icon section-icon--jade">RST</view>
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">用户名</text>
+          <input class="field-input" data-field="username" value="{{form.username}}" bindinput="onFieldInput" />
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">邮箱</text>
+          <input class="field-input" data-field="email" value="{{form.email}}" bindinput="onFieldInput" />
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">新密码</text>
+          <input class="field-input" password data-field="new_password" value="{{form.new_password}}" bindinput="onFieldInput" />
+        </view>
+
+        <text class="section-note">这只是兼容入口，不建议在首页或登录主流程里突出展示。</text>
+
+        <button class="primary-button" loading="{{submitting}}" bindtap="submit">重置密码</button>
+      </view>
+    </view>
+  </view>
+</view>

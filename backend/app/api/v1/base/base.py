@@ -135,7 +135,7 @@ async def change_user_password(req_in: UpdatePassword):
     return await update_user_password(req_in)
 
 
-@router.post("/forgot_password", summary="忘记密码")
+@router.post("/forgot_password", summary="找回密码")
 async def forgot_password(req_in: ForgotPasswordRequest):
     await user_controller.forgot_password(req_in)
     return Success(msg="密码重置成功")

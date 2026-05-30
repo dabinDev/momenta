@@ -1,0 +1,119 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack auth-shell auth-shell--single">
+      <view class="brand-lockup brand-lockup--hero">
+        <view class="brand-mark brand-mark--hero">
+          <image class="brand-mark__image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+        </view>
+        <view class="brand-copy">
+          <text class="brand-kicker">SAILONG AI</text>
+          <text class="brand-title">赛隆视创</text>
+          <text class="brand-subtitle">完成微信快捷登录后，会自动回到你刚才点击的功能入口。</text>
+        </view>
+      </view>
+
+      <view class="login-flow-card login-flow-card--flagship">
+        <view class="login-flow-card__glow login-flow-card__glow--top"></view>
+        <view class="login-flow-card__glow login-flow-card__glow--middle"></view>
+        <view class="login-flow-card__glow login-flow-card__glow--bottom"></view>
+
+        <view class="login-flow-card__hero">
+          <view class="login-flow-card__hero-inner">
+            <view class="login-hero__row">
+              <view class="login-hero__copy login-hero__copy--light">
+                <text class="hero-kicker hero-kicker--light">QUICK SIGN-IN</text>
+                <text class="hero-title hero-title--light">{{authMode === 'activate' ? '完善授权后继续' : '微信一键登录'}}</text>
+                <text class="hero-copy hero-copy--light">{{authMode === 'activate' ? '邀请码现在是可选项，不填写也可以完成注册登录。填写正确邀请码的用户才参与积分活动。' : '首次登录优先走微信快捷登录。通过分享进入时，系统会自动带入邀请码并优先尝试完成注册。'}}</text>
+              </view>
+
+              <view class="hero-badge hero-badge--flagship">
+                <text class="hero-badge__value">{{authMode === 'activate' ? 'STEP 2' : 'STEP 1'}}</text>
+                <text class="hero-badge__label">{{authMode === 'activate' ? '授权' : '登录'}}</text>
+              </view>
+            </view>
+
+            <view class="eyebrow-row login-hero__tags login-hero__tags--light">
+              <text class="login-hero__chip login-hero__chip--light">微信快捷登录</text>
+              <text class="login-hero__chip login-hero__chip--light">微信手机号授权</text>
+              <text wx:if="{{shareInviteCode}}" class="login-hero__chip login-hero__chip--success">已识别分享邀请码</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="login-flow-card__body">
+          <view wx:if="{{shareInviteCode}}" class="invite-recognized-card invite-recognized-card--flagship">
+            <view class="invite-recognized-card__main">
+              <text class="invite-recognized-card__label">分享邀请码已自动带入</text>
+              <text class="invite-recognized-card__value">{{shareInviteCode}}</text>
+              <text class="invite-recognized-card__copy">继续微信登录时会优先使用该邀请码。未填写或填写无效邀请码时，仍可注册，但不参与积分活动。</text>
+            </view>
+            <view class="invite-recognized-card__side">
+              <view class="status-pill status-pill--success">分享进入</view>
+            </view>
+          </view>
+
+          <view wx:if="{{authMode !== 'activate'}}" class="login-actions login-actions--flagship">
+            <button class="primary-button login-primary login-primary--flagship" loading="{{submitting}}" bindtap="startWechatLogin">微信一键登录</button>
+            <button wx:if="{{!shareInviteCode}}" class="ghost-button login-secondary login-secondary--flagship" bindtap="expandActivationForm">先看激活方式</button>
+            <text class="login-actions__hint login-actions__hint--center">登录成功后自动回跳，无需重复寻找刚才的功能入口。</text>
+          </view>
+
+          <view wx:if="{{authMode === 'activate' && activation.expanded}}" class="activation-panel activation-panel--flagship">
+            <view class="activation-panel__head">
+              <view class="activation-panel__copy">
+                <text class="section-title">完成快捷注册</text>
+                <text class="section-copy">邀请码现在改为可选项。你可以直接完成注册，也可以填写正确邀请码参与后续积分活动。</text>
+              </view>
+              <view class="section-icon section-icon--sky">GO</view>
+            </view>
+
+            <view class="field-group">
+              <view class="field-label-row">
+                <text class="field-label">邀请码</text>
+                <text class="field-label-helper">可选</text>
+              </view>
+              <input class="field-input login-field-input login-field-input--flagship" data-field="inviteCode" placeholder="不填也可以继续注册，填写正确邀请码才有积分活动" value="{{activation.inviteCode}}" bindinput="onActivationFieldInput" />
+            </view>
+
+            <view class="field-group">
+              <view class="field-label-row">
+                <text class="field-label">微信昵称</text>
+                <text class="field-label-helper">自动带入</text>
+              </view>
+              <input class="field-input login-field-input login-field-input--flagship" type="nickname" placeholder="点击获取或使用微信昵称" value="{{activation.alias}}" bindinput="onNicknameInput" />
+            </view>
+
+            <view class="field-group">
+              <view class="field-label-row">
+                <text class="field-label">微信头像</text>
+                <text class="field-label-helper">可同步</text>
+              </view>
+              <button class="ghost-button login-avatar-button" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+                {{activation.avatarUrl ? '已选择微信头像' : '同步微信头像'}}
+              </button>
+            </view>
+
+            <view class="field-group">
+              <view class="field-label-row">
+                <text class="field-label">微信手机号</text>
+                <text class="field-label-helper">推荐授权</text>
+              </view>
+              <button class="secondary-button login-phone-button" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">
+                {{activation.phoneAuthorized ? ('已获取手机号 ' + activation.phoneMasked) : '一键获取微信手机号'}}
+              </button>
+            </view>
+
+            <button class="primary-button login-primary login-primary--flagship" loading="{{submitting}}" bindtap="submitActivation">继续完成快捷注册</button>
+            <text class="login-actions__hint login-actions__hint--left">不填写邀请码也能继续注册；只有填写正确邀请码的用户，才会参与邀请积分活动。</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

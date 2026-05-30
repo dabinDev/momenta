@@ -60,7 +60,7 @@ class RegisterRequest(BaseModel):
     username: str = Field(description="Username", min_length=3, max_length=20)
     email: EmailStr = Field(description="Email")
     password: str = Field(description="Password", min_length=6)
-    invite_code: str = Field(description="Invite code", min_length=1)
+    invite_code: str | None = Field(default=None, description="Invite code")
     alias: Optional[str] = Field(default=None, description="Alias", max_length=30)
     phone: Optional[str] = Field(default=None, description="Phone", max_length=20)
 

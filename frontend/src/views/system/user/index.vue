@@ -151,6 +151,11 @@ const overviewStats = computed(() => [
     value: tableRows.value.filter((item) => item.registration_source === 'invite').length,
     hint: '邀请码注册用户',
   },
+  {
+    label: '微信用户',
+    value: tableRows.value.filter((item) => item.is_wechat_user).length,
+    hint: '小程序快捷注册或已绑定微信的用户',
+  },
 ])
 
 const userMetricCards = computed(() => [
@@ -244,6 +249,27 @@ function readMetricFootnote(row) {
 
 function readInviteSourceLabel(row) {
   return row?.registration_source === 'invite' ? '邀请码注册' : '后台创建'
+}
+
+function readRegistrationSourceLabel(row) {
+  return row?.registration_source_label || '后台创建'
+}
+
+function readWechatBindingLabel(row) {
+  return row?.wechat_bound ? '已绑定微信' : '未绑定微信'
+}
+
+function readWechatBindingType(row) {
+  return row?.wechat_bound ? 'success' : 'default'
+}
+
+function readWechatIdentitySummary(row) {
+  const profileNickname = String(row?.wechat_identity?.profile_nickname || '').trim()
+  const openidMasked = String(row?.wechat_identity?.openid_masked || '').trim()
+  if (profileNickname && openidMasked) return `${profileNickname} · ${openidMasked}`
+  if (profileNickname) return profileNickname
+  if (openidMasked) return openidMasked
+  return '暂无微信身份信息'
 }
 
 function readTransactionTitle(row) {
@@ -399,6 +425,26 @@ const columns = [
     },
   },
   {
+    title: '账号来源',
+    key: 'registration_source_label',
+    width: 180,
+    render(row) {
+      return h('div', { class: 'user-usage-cell', title: `${readRegistrationSourceLabel(row)}\n${readWechatBindingLabel(row)}` }, [
+        h('strong', null, readRegistrationSourceLabel(row)),
+        h(
+          NTag,
+          {
+            size: 'small',
+            round: true,
+            bordered: false,
+            type: readWechatBindingType(row),
+          },
+          { default: () => readWechatBindingLabel(row) },
+        ),
+      ])
+    },
+  },
+  {
     title: '操作',
     key: 'actions',
     width: 88,
@@ -504,6 +550,10 @@ function openEditModal(row) {
   modalForm.value.is_superuser = row.is_superuser ?? false
   delete modalForm.value.dept
   delete modalForm.value.invite_code
+  delete modalForm.value.registration_source_label
+  delete modalForm.value.wechat_bound
+  delete modalForm.value.is_wechat_user
+  delete modalForm.value.wechat_identity
 }
 
 function openRoleModal(row) {
@@ -737,6 +787,10 @@ async function handleToggleStatus(row, value) {
   delete payload.roles
   delete payload.dept
   delete payload.invite_code
+  delete payload.registration_source_label
+  delete payload.wechat_bound
+  delete payload.is_wechat_user
+  delete payload.wechat_identity
   delete payload.publishing
 
   row.publishing = true
@@ -1086,7 +1140,7 @@ function findDeptNameById(nodes = [], targetId) {
               <div>
                 <p class="user-detail__eyebrow">用户详情</p>
                 <h3>{{ readDisplayName(detailUser) }}</h3>
-                <p>{{ readSecondaryName(detailUser) }} · {{ readInviteSourceLabel(detailUser) }}</p>
+                <p>{{ readSecondaryName(detailUser) }} · {{ readRegistrationSourceLabel(detailUser) }}</p>
               </div>
               <NTag round :type="detailUser?.is_active ? 'success' : 'error'">
                 {{ detailUser?.is_active ? '启用中' : '已封禁' }}
@@ -1178,11 +1232,19 @@ function findDeptNameById(nodes = [], targetId) {
                 </article>
                 <article class="user-detail__card">
                   <span>来源</span>
-                  <p>{{ readInviteSourceLabel(detailUser) }}</p>
+                  <p>{{ readRegistrationSourceLabel(detailUser) }}</p>
                 </article>
                 <article class="user-detail__card">
                   <span>邀请码</span>
                   <p>{{ detailUser.invite_code?.code || '--' }}</p>
+                </article>
+                <article class="user-detail__card">
+                  <span>微信绑定</span>
+                  <p>{{ readWechatBindingLabel(detailUser) }}</p>
+                </article>
+                <article class="user-detail__card">
+                  <span>微信身份</span>
+                  <p>{{ readWechatIdentitySummary(detailUser) }}</p>
                 </article>
                 <article class="user-detail__card">
                   <span>角色</span>

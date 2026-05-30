@@ -77,13 +77,14 @@ const {
   refresh: () => $table.value?.handleSearch(),
 })
 
+const miniProgramPathBase = computed(() => '/pages/launch/index?inviteCode=')
 const h5RegisterBaseUrl = computed(() => `${window.location.origin}/register?inviteCode=`)
 const appSchemeBaseUrl = computed(() => 'momenta://register?inviteCode=')
 
 const qrImageUrl = computed(() => {
   const code = activeInvite.value?.code
   if (!code) return ''
-  const url = `${h5RegisterBaseUrl.value}${encodeURIComponent(code)}`
+  const url = `${miniProgramPathBase.value}${encodeURIComponent(code)}`
   return `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=16&data=${encodeURIComponent(url)}`
 })
 
@@ -148,7 +149,7 @@ const columns = [
     key: 'code',
     width: 320,
     render(row) {
-      const registerUrl = `${h5RegisterBaseUrl.value}${row.code || ''}`
+      const registerUrl = `${miniProgramPathBase.value}${row.code || ''}`
       return h('div', { class: 'invite-code-cell' }, [
         h('div', { class: 'invite-code-cell__row' }, [
           h('strong', { class: 'invite-code-cell__title' }, row.code || '--'),
@@ -373,7 +374,7 @@ function openQrPreview(row) {
 async function copyInviteLink() {
   const code = activeInvite.value?.code
   if (!code) return
-  const targetUrl = `${h5RegisterBaseUrl.value}${encodeURIComponent(code)}`
+  const targetUrl = `${miniProgramPathBase.value}${encodeURIComponent(code)}`
   await navigator.clipboard.writeText(targetUrl)
   $message.success('注册链接已复制')
 }
@@ -511,7 +512,8 @@ async function copyInviteCode() {
             <img v-if="qrImageUrl" :src="qrImageUrl" alt="邀请码二维码" class="invite-qr__image" />
           </div>
           <div class="invite-qr__link-group">
-            <div class="invite-qr__link">{{ h5RegisterBaseUrl }}{{ activeInvite?.code || '' }}</div>
+            <div class="invite-qr__link">{{ miniProgramPathBase }}{{ activeInvite?.code || '' }}</div>
+            <div class="invite-qr__link invite-qr__link--muted">{{ h5RegisterBaseUrl }}{{ activeInvite?.code || '' }}</div>
             <div class="invite-qr__link invite-qr__link--muted">{{ appSchemeBaseUrl }}{{ activeInvite?.code || '' }}</div>
           </div>
           <div class="invite-qr__actions">

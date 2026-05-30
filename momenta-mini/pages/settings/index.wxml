@@ -1,0 +1,147 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="glass-card glass-card--accent profile-hero">
+        <view class="profile-hero__head">
+          <view class="profile-hero__avatar">
+            <image wx:if="{{user.avatar}}" class="profile-hero__avatar-image" src="{{user.avatar}}" mode="aspectFill" />
+            <view wx:else class="profile-hero__avatar-fallback">ME</view>
+          </view>
+          <view class="profile-hero__copy">
+            <text class="hero-kicker">ACCOUNT CENTER</text>
+            <text class="hero-title">{{isGuest ? '我的账户' : (user.displayName || '我的账户')}}</text>
+            <text class="hero-copy">{{isGuest ? '个人资料、邀请能力与常用设置入口。' : (user.username ? '@' + user.username : '欢迎回来')}}</text>
+          </view>
+        </view>
+
+        <view class="eyebrow-row">
+          <text class="eyebrow-pill eyebrow-pill--primary">账户</text>
+          <text class="eyebrow-pill eyebrow-pill--sky">积分</text>
+          <text class="eyebrow-pill eyebrow-pill--jade">邀请</text>
+        </view>
+      </view>
+
+      <view wx:if="{{isGuest}}" class="quick-grid">
+        <button class="glass-card quick-card" bindtap="openProfile">
+          <text class="quick-card__kicker">PROFILE</text>
+          <text class="quick-card__title">编辑资料</text>
+          <text class="quick-card__copy">查看和维护个人资料</text>
+        </button>
+        <button class="glass-card quick-card" bindtap="openInvite">
+          <text class="quick-card__kicker">INVITE</text>
+          <text class="quick-card__title">我的邀请</text>
+          <text class="quick-card__copy">查看邀请码和邀请记录</text>
+        </button>
+        <button wx:if="{{false}}" class="glass-card quick-card" bindtap="openRecharge">
+          <text class="quick-card__kicker">POINTS</text>
+          <text class="quick-card__title">积分充值</text>
+          <text class="quick-card__copy">进入积分与支付能力</text>
+        </button>
+        <button wx:if="{{false}}" class="glass-card quick-card" bindtap="openPassword">
+          <text class="quick-card__kicker">SECURITY</text>
+          <text class="quick-card__title">修改密码</text>
+          <text class="quick-card__copy">更新当前账号登录密码</text>
+        </button>
+      </view>
+
+      <block wx:else>
+        <view class="glass-card stack">
+          <view class="section-head">
+            <view class="section-head__main">
+              <text class="section-title">账户概览</text>
+              <text class="section-copy">这里整合用户基础信息、积分状态与版本信息，保持和 App 端一致的个人中心体验。</text>
+            </view>
+            <view class="section-icon section-icon--sky">INFO</view>
+          </view>
+
+          <view class="info-list">
+            <view class="info-row">
+              <text class="info-row__label">邮箱</text>
+              <text class="info-row__value">{{user.email || '--'}}</text>
+            </view>
+            <view class="info-row">
+              <text class="info-row__label">手机号</text>
+              <text class="info-row__value">{{user.phone || '未设置'}}</text>
+            </view>
+            <view wx:if="{{user.pointsEnabled}}" class="info-row">
+              <text class="info-row__label">当前积分</text>
+              <text class="info-row__value">{{user.pointsBalance}}</text>
+            </view>
+            <view wx:if="{{user.pointsEnabled}}" class="info-row">
+              <text class="info-row__label">生成消耗</text>
+              <text class="info-row__value">每次 {{user.videoGenerationCost}} 积分</text>
+            </view>
+            <view wx:if="{{latestRelease.latest}}" class="info-row">
+              <text class="info-row__label">最新版本</text>
+              <text class="info-row__value">{{latestRelease.latest.version_label || latestRelease.latest.version || '--'}}</text>
+            </view>
+            <view wx:if="{{latestRelease.latest && latestRelease.latest.title}}" class="info-row">
+              <text class="info-row__label">版本说明</text>
+              <text class="info-row__value">{{latestRelease.latest.title}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="quick-grid">
+          <button class="glass-card quick-card" bindtap="openProfile">
+            <text class="quick-card__kicker">PROFILE</text>
+            <text class="quick-card__title">编辑资料</text>
+            <text class="quick-card__copy">查看和维护个人资料</text>
+          </button>
+          <button wx:if="{{false}}" class="glass-card quick-card" bindtap="openPassword">
+            <text class="quick-card__kicker">SECURITY</text>
+            <text class="quick-card__title">修改密码</text>
+            <text class="quick-card__copy">继续兼容原有账号体系</text>
+          </button>
+          <button class="glass-card quick-card" bindtap="openInvite">
+            <text class="quick-card__kicker">INVITE</text>
+            <text class="quick-card__title">我的邀请</text>
+            <text class="quick-card__copy">查看邀请码和邀请记录</text>
+          </button>
+          <button wx:if="{{false}}" class="glass-card quick-card" bindtap="openRecharge">
+            <text class="quick-card__kicker">POINTS</text>
+            <text class="quick-card__title">积分充值</text>
+            <text class="quick-card__copy">进入积分与支付能力</text>
+          </button>
+        </view>
+
+        <button wx:if="{{false}}" class="secondary-button" bindtap="openReleaseInfo">复制下载地址</button>
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{quickAuthSheet.visible}}" class="quick-auth-sheet">
+    <view class="quick-auth-sheet__mask" bindtap="cancelQuickAuthSheet"></view>
+    <view class="quick-auth-sheet__panel">
+      <view class="quick-auth-sheet__body">
+        <view class="quick-auth-sheet__head">
+          <view class="quick-auth-sheet__copy">
+            <text class="quick-auth-sheet__kicker">QUICK SIGN-IN</text>
+            <text class="quick-auth-sheet__title">{{quickAuthSheet.title}}</text>
+            <text class="quick-auth-sheet__content">{{quickAuthSheet.content}}</text>
+          </view>
+          <view class="quick-auth-sheet__mark">
+            <image class="quick-auth-sheet__mark-image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+          </view>
+        </view>
+
+        <view class="quick-auth-sheet__feature-row">
+          <text class="quick-auth-sheet__feature">账号资料同步</text>
+          <text class="quick-auth-sheet__feature">邀请码与积分能力</text>
+          <text class="quick-auth-sheet__feature">登录后无感继续</text>
+        </view>
+
+        <view class="quick-auth-sheet__actions">
+          <button class="primary-button" bindtap="confirmQuickAuthSheet">{{quickAuthSheet.confirmText}}</button>
+          <button class="ghost-button" bindtap="cancelQuickAuthSheet">{{quickAuthSheet.cancelText}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

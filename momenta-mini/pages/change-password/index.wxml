@@ -1,0 +1,46 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack auth-shell">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">SECURITY CENTER</text>
+        <text class="hero-title">修改账号密码</text>
+        <text class="hero-copy">这个入口主要兼容你当前仍保留的历史账号体系，修改后会同步影响旧账号密码登录。</text>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">更新登录凭据</text>
+            <text class="section-copy">建议保持密码长度足够，并与微信快捷登录并行保留，方便后续后台运营使用。</text>
+          </view>
+          <view class="section-icon section-icon--sky">PWD</view>
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">旧密码</text>
+          <input class="field-input" password data-field="old_password" value="{{form.old_password}}" bindinput="onFieldInput" />
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">新密码</text>
+          <input class="field-input" password data-field="new_password" value="{{form.new_password}}" bindinput="onFieldInput" />
+        </view>
+
+        <view class="field-group">
+          <text class="field-label">确认新密码</text>
+          <input class="field-input" password data-field="confirm_password" value="{{form.confirm_password}}" bindinput="onFieldInput" />
+        </view>
+
+        <text class="section-note">如果后续准备完全切到微信快捷登录，这个页面可以继续保留为少量后台运营用户的兼容入口。</text>
+
+        <button class="primary-button" loading="{{submitting}}" bindtap="submit">提交修改</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/launch/index",
+    "pages/login/index",
+    "pages/create/index",
+    "pages/history/index",
+    "pages/settings/index",
+    "pages/invite/index",
+    "pages/profile/index",
+    "pages/video-preview/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "赛隆视创",
+    "navigationBarBackgroundColor": "#F7FCFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7FCFF",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#5E718A",
+    "selectedColor": "#255FD6",
+    "backgroundColor": "#FBFDFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/create/index",
+        "text": "创作",
+        "iconPath": "assets/tab/create.png",
+        "selectedIconPath": "assets/tab/create-active.png"
+      },
+      {
+        "pagePath": "pages/history/index",
+        "text": "历史",
+        "iconPath": "assets/tab/history.png",
+        "selectedIconPath": "assets/tab/history-active.png"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "我的",
+        "iconPath": "assets/tab/settings.png",
+        "selectedIconPath": "assets/tab/settings-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,101 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">POINTS RECHARGE</text>
+        <text class="hero-title">积分充值中心</text>
+        <text class="hero-copy">延续赛隆视创当前后端的套餐、订单与支付能力，小程序首版先提供下单入口和订单状态查看。</text>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">账户积分概览</text>
+            <text class="section-copy">当前积分、累计充值和累计消耗都会同步自后端积分系统。</text>
+          </view>
+          <view class="section-icon section-icon--sky">PTS</view>
+        </view>
+
+        <view wx:if="{{summary}}" class="overview-grid">
+          <view class="overview-card">
+            <text class="overview-card__label">当前积分</text>
+            <text class="overview-card__value">{{summary.points_balance}}</text>
+          </view>
+          <view class="overview-card">
+            <text class="overview-card__label">累计充值</text>
+            <text class="overview-card__value">{{summary.total_points_recharged || 0}}</text>
+          </view>
+          <view class="overview-card">
+            <text class="overview-card__label">累计消耗</text>
+            <text class="overview-card__value">{{summary.total_points_spent || 0}}</text>
+          </view>
+        </view>
+
+        <view wx:else class="empty-state">
+          <view class="empty-state__icon">PTS</view>
+          <text class="empty-state__title">暂未拿到积分概览</text>
+          <text class="empty-state__copy">页面仍然可继续浏览套餐与订单，如果后端稍后返回数据会自动刷新。</text>
+        </view>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">充值套餐</text>
+            <text class="section-copy">优先接入微信支付链路，套餐价格和积分数值以后端配置为准。</text>
+          </view>
+          <view class="section-icon section-icon--jade">PAY</view>
+        </view>
+
+        <view wx:if="{{products.length}}" class="action-list">
+          <view wx:for="{{products}}" wx:key="package_code" class="mini-panel stack">
+            <text class="mini-panel__title">{{item.package_name}}</text>
+            <view class="price-row">
+              <text class="price-row__points">{{item.points_amount}} 积分</text>
+              <text class="price-row__amount">￥{{item.amount_yuan}}</text>
+            </view>
+            <text wx:if="{{item.description}}" class="mini-panel__copy">{{item.description}}</text>
+            <button class="secondary-button" data-package-code="{{item.package_code}}" bindtap="createOrder">创建订单</button>
+          </view>
+        </view>
+
+        <view wx:else class="empty-state">
+          <view class="empty-state__icon">PKG</view>
+          <text class="empty-state__title">当前没有可用套餐</text>
+          <text class="empty-state__copy">如果后台关闭了充值能力，这里会保持空态展示，不影响其他页面使用。</text>
+        </view>
+      </view>
+
+      <view class="glass-card stack">
+        <view class="section-head">
+          <view class="section-head__main">
+            <text class="section-title">最近订单</text>
+            <text class="section-copy">这里展示最近发起的充值订单和当前状态，方便用户快速确认是否到账。</text>
+          </view>
+          <view class="section-icon section-icon--coral">LOG</view>
+        </view>
+
+        <view wx:if="{{orders.length}}" class="action-list">
+          <view wx:for="{{orders}}" wx:key="id" class="mini-panel order-card">
+            <view class="order-card__top">
+              <text class="order-card__no">订单号 {{item.order_no}}</text>
+              <text class="status-pill status-pill--info">{{item.status_label || item.status}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:else class="empty-state">
+          <view class="empty-state__icon">ORD</view>
+          <text class="empty-state__title">还没有充值订单</text>
+          <text class="empty-state__copy">创建第一笔订单后，这里会显示完整的订单状态记录。</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

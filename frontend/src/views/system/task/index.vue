@@ -417,7 +417,7 @@ async function handleTaskVideoDownload(task) {
         <div>
           <p class="task-header__eyebrow">任务中心</p>
           <h2>视频任务</h2>
-          <p>App 端生成的视频任务统一沉淀到这里，后台可以直接查看状态、用户与失败原因。</p>
+          <p>客户端生成的视频任务统一沉淀到这里，后台可以按来源查看小程序、App 与管理端任务状态。</p>
         </div>
         <NButton type="primary" @click="fetchTasks">刷新列表</NButton>
       </div>

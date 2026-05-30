@@ -112,3 +112,15 @@ class InviteCode(BaseModel, TimestampMixin):
 
     class Meta:
         table = "invite_code"
+
+
+class WechatIdentity(BaseModel, TimestampMixin):
+    openid = fields.CharField(max_length=128, unique=True, description="WeChat OpenID", index=True)
+    unionid = fields.CharField(max_length=128, null=True, description="WeChat UnionID", index=True)
+    user_id = fields.BigIntField(null=True, description="Bound user ID", index=True)
+    session_key = fields.CharField(max_length=255, default="", description="Latest WeChat session key")
+    profile = fields.JSONField(null=True, description="WeChat profile snapshot")
+    last_login_at = fields.DatetimeField(null=True, description="Last WeChat login time", index=True)
+
+    class Meta:
+        table = "wechat_identity"

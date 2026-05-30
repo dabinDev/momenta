@@ -56,6 +56,7 @@ async def _close_download_stream(
 async def _build_task_response(
     *,
     user_id: int,
+    task_source: str,
     provider: str,
     payload,
     input_text: str | None,
@@ -74,7 +75,7 @@ async def _build_task_response(
     try:
         task = await task_controller.create_task(
             user_id=user_id,
-            task_source="app",
+            task_source=task_source,
             task_type="image_to_video" if images else "text_to_video",
             provider=provider,
             input_text=input_text,
@@ -109,6 +110,13 @@ def _resolve_requested_prompt(payload, *, fallback: str | None) -> str:
             if requested_prompt:
                 return requested_prompt
     return ""
+
+
+def _normalize_task_source(value: str | None) -> str:
+    normalized = str(value or "").strip().lower()
+    if normalized in {"mini", "app", "h5"}:
+        return normalized
+    return "app"
 
 
 @router.post("/upload-images", summary="Upload reference images", dependencies=[DependAuth])
@@ -188,7 +196,7 @@ async def list_video_templates():
     return Success(data={"items": business_gateway_service.list_video_templates()})
 
 
-@router.get("/create-workbench", summary="Get create workbench manifest", dependencies=[DependAuth])
+@router.get("/create-workbench", summary="Get create workbench manifest")
 async def get_create_workbench():
     return Success(data=business_gateway_service.get_workbench_manifest())
 
@@ -204,7 +212,7 @@ async def create_task(req_in: VideoTaskCreateIn):
         slot_claimed = True
         charge_info = await points_controller.reserve_video_generation_points(
             user_id=user_id,
-            task_source="app",
+            task_source=_normalize_task_source(req_in.task_source),
             task_type="simple",
         )
         provider, payload = await business_gateway_service.generate_video(
@@ -217,6 +225,7 @@ async def create_task(req_in: VideoTaskCreateIn):
         )
         return await _build_task_response(
             user_id=user_id,
+            task_source=_normalize_task_source(req_in.task_source),
             provider=provider,
             payload=payload,
             input_text=req_in.input_text,
@@ -260,7 +269,7 @@ async def create_starter_task(req_in: StarterVideoTaskCreateIn):
         slot_claimed = True
         charge_info = await points_controller.reserve_video_generation_points(
             user_id=user_id,
-            task_source="app",
+            task_source=_normalize_task_source(req_in.task_source),
             task_type="starter",
         )
         provider, payload = await business_gateway_service.generate_starter_video(
@@ -276,6 +285,7 @@ async def create_starter_task(req_in: StarterVideoTaskCreateIn):
         )
         return await _build_task_response(
             user_id=user_id,
+            task_source=_normalize_task_source(req_in.task_source),
             provider=provider,
             payload=payload,
             input_text=req_in.input_text,
@@ -319,7 +329,7 @@ async def create_custom_task(req_in: CustomVideoTaskCreateIn):
         slot_claimed = True
         charge_info = await points_controller.reserve_video_generation_points(
             user_id=user_id,
-            task_source="app",
+            task_source=_normalize_task_source(req_in.task_source),
             task_type="custom",
         )
         provider, payload = await business_gateway_service.generate_custom_video(
@@ -336,6 +346,7 @@ async def create_custom_task(req_in: CustomVideoTaskCreateIn):
         )
         return await _build_task_response(
             user_id=user_id,
+            task_source=_normalize_task_source(req_in.task_source),
             provider=provider,
             payload=payload,
             input_text=req_in.input_text,

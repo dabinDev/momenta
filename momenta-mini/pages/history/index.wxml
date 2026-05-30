@@ -1,0 +1,136 @@
+<view class="aurora-page">
+  <view class="page-backdrop">
+    <view class="aurora-orb orb-primary"></view>
+    <view class="aurora-orb orb-sky"></view>
+    <view class="aurora-orb orb-jade"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="page-stack">
+      <view class="glass-card glass-card--accent hero-panel">
+        <text class="hero-kicker">HISTORY CENTER</text>
+        <text class="hero-title">历史记录</text>
+        <text class="hero-copy">查看生成状态、下载视频、继续创作和重试失败任务。信息层级参考 Flutter App 的历史页卡片布局。</text>
+        <view class="eyebrow-row">
+          <text class="eyebrow-pill eyebrow-pill--sky">状态追踪</text>
+          <text class="eyebrow-pill eyebrow-pill--jade">结果下载</text>
+          <text class="eyebrow-pill eyebrow-pill--coral">失败重试</text>
+        </view>
+      </view>
+
+      <view wx:if="{{isGuest}}" class="glass-card empty-state">
+        <view class="empty-state__icon">HIS</view>
+        <text class="empty-state__title">历史记录</text>
+        <text class="empty-state__copy">登录后可查看你的创作历史与结果记录。</text>
+      </view>
+
+      <block wx:else>
+        <view class="stats-grid">
+          <view class="glass-card stat-card">
+            <text class="stat-card__value">{{summary.total || 0}}</text>
+            <text class="stat-card__label">全部任务</text>
+          </view>
+          <view class="glass-card stat-card">
+            <text class="stat-card__value">{{summary.completed || 0}}</text>
+            <text class="stat-card__label">已完成</text>
+          </view>
+          <view class="glass-card stat-card">
+            <text class="stat-card__value">{{summary.processing || 0}}</text>
+            <text class="stat-card__label">处理中</text>
+          </view>
+          <view class="glass-card stat-card">
+            <text class="stat-card__value">{{summary.failed || 0}}</text>
+            <text class="stat-card__label">失败</text>
+          </view>
+        </view>
+
+        <view class="glass-card stack">
+          <view class="section-head">
+            <view class="section-head__main">
+              <text class="section-title">筛选与管理</text>
+              <text class="section-copy">和 App 一样支持按状态切换，并保留清空历史入口。</text>
+            </view>
+            <view class="section-icon section-icon--coral">FLT</view>
+          </view>
+
+          <view class="pill-tabs">
+            <button class="{{filter === 'all' ? 'pill-button--active' : 'pill-button--ghost'}}" data-filter="all" bindtap="onFilterTap">全部</button>
+            <button class="{{filter === 'completed' ? 'pill-button--active' : 'pill-button--ghost'}}" data-filter="completed" bindtap="onFilterTap">已完成</button>
+            <button class="{{filter === 'processing' ? 'pill-button--active' : 'pill-button--ghost'}}" data-filter="processing" bindtap="onFilterTap">处理中</button>
+            <button class="{{filter === 'failed' ? 'pill-button--active' : 'pill-button--ghost'}}" data-filter="failed" bindtap="onFilterTap">失败</button>
+          </view>
+
+          <button class="ghost-button" bindtap="clearAll">清空历史</button>
+
+          <view wx:if="{{totalPages > 1}}" class="grid-two">
+            <button class="secondary-button" disabled="{{!canPrev}}" bindtap="loadPrevPage">上一页</button>
+            <button class="secondary-button" disabled="{{!canNext}}" bindtap="loadNextPage">下一页</button>
+          </view>
+          <text wx:if="{{totalPages > 1}}" class="field-hint">第 {{page}} / {{totalPages}} 页</text>
+        </view>
+
+        <view wx:if="{{!tasks.length && !loading}}" class="glass-card empty-state">
+          <view class="empty-state__icon">HIS</view>
+          <text class="empty-state__title">还没有历史记录</text>
+          <text class="empty-state__copy">完成第一条创作后，视频任务会自动保存在这里。</text>
+        </view>
+
+        <view wx:for="{{tasks}}" wx:key="id" class="glass-card stack history-item">
+          <view class="history-item__head">
+            <view class="history-item__copy">
+              <text class="section-title">{{item.displayTitle}}</text>
+              <text class="section-copy">{{item.createdAtLabel}}</text>
+            </view>
+            <text class="status-pill {{item.status === 'completed' ? 'status-pill--success' : (item.status === 'failed' ? 'status-pill--danger' : 'status-pill--info')}}">
+              {{item.statusMeta.label}}
+            </text>
+          </view>
+
+          <view class="meta-chips">
+            <text class="meta-chip">{{item.durationLabel}}</text>
+            <text class="meta-chip">{{item.modeLabel}}</text>
+            <text wx:if="{{item.pointsLabel}}" class="meta-chip">{{item.pointsLabel}}</text>
+          </view>
+
+          <text wx:if="{{item.error_message || item.errorMessage}}" class="field-hint">{{item.error_message || item.errorMessage}}</text>
+
+          <view class="history-actions">
+            <button wx:if="{{item.status === 'completed'}}" class="secondary-button" data-task-id="{{item.id}}" data-url="{{item.playableUrl}}" bindtap="openPreview">预览视频</button>
+            <button wx:if="{{item.status === 'completed'}}" class="ghost-button" data-task-id="{{item.id}}" bindtap="downloadTask">下载视频</button>
+            <button wx:if="{{item.status === 'failed'}}" class="secondary-button" data-task-id="{{item.id}}" bindtap="retryTask">重新生成</button>
+            <button class="ghost-button" data-task-id="{{item.id}}" bindtap="deleteTask">删除记录</button>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{quickAuthSheet.visible}}" class="quick-auth-sheet">
+    <view class="quick-auth-sheet__mask" bindtap="cancelQuickAuthSheet"></view>
+    <view class="quick-auth-sheet__panel">
+      <view class="quick-auth-sheet__body">
+        <view class="quick-auth-sheet__head">
+          <view class="quick-auth-sheet__copy">
+            <text class="quick-auth-sheet__kicker">QUICK SIGN-IN</text>
+            <text class="quick-auth-sheet__title">{{quickAuthSheet.title}}</text>
+            <text class="quick-auth-sheet__content">{{quickAuthSheet.content}}</text>
+          </view>
+          <view class="quick-auth-sheet__mark">
+            <image class="quick-auth-sheet__mark-image" src="/assets/brand/app-icon.png" mode="aspectFill" />
+          </view>
+        </view>
+
+        <view class="quick-auth-sheet__feature-row">
+          <text class="quick-auth-sheet__feature">继续查看历史</text>
+          <text class="quick-auth-sheet__feature">恢复刚才筛选条件</text>
+          <text class="quick-auth-sheet__feature">预览与下载同步可用</text>
+        </view>
+
+        <view class="quick-auth-sheet__actions">
+          <button class="primary-button" bindtap="confirmQuickAuthSheet">{{quickAuthSheet.confirmText}}</button>
+          <button class="ghost-button" bindtap="cancelQuickAuthSheet">{{quickAuthSheet.cancelText}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     COS_RELEASE_KEY_PREFIX: str = "file"
     SECRET_KEY: str = "change-me-in-env"
     REGISTER_INVITE_CODE: str = ""
+    WECHAT_MINI_APPID: str = ""
+    WECHAT_MINI_SECRET: str = ""
+    WECHAT_MINI_API_BASE_URL: str = "https://api.weixin.qq.com"
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 day
     DB_ENGINE: str = "sqlite"

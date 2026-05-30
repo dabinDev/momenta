@@ -2,14 +2,15 @@ import logging
 
 from fastapi import APIRouter, Body, Query
 from fastapi.encoders import jsonable_encoder
-from tortoise.functions import Count, Sum
 from tortoise.expressions import Q
+from tortoise.functions import Count, Sum
 
 from app.controllers.dept import dept_controller
 from app.controllers.invite_code import invite_code_controller
 from app.controllers.points import points_controller
 from app.controllers.user import user_controller
 from app.core.ctx import CTX_USER_ID
+from app.models.admin import WechatIdentity
 from app.models.video_task import VideoTask, VoiceTranscriptionLog
 from app.schemas.base import Fail, Success, SuccessExtra
 from app.schemas.points import PointGiftIn
@@ -18,6 +19,82 @@ from app.schemas.users import UserCreate, UserUpdate
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+REGISTRATION_SOURCE_LABELS = {
+    "wechat_quick": "微信快捷注册",
+    "wechat_invite": "微信邀请注册",
+    "invite": "邀请码注册",
+    "register": "普通注册",
+    "admin": "后台创建",
+}
+
+
+def _mask_identifier(value: str | None) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if len(text) <= 4:
+        return f"{text[:1]}***"
+    if len(text) <= 8:
+        return f"{text[:2]}***{text[-2:]}"
+    return f"{text[:4]}***{text[-4:]}"
+
+
+def _registration_source_label(source: str | None) -> str:
+    normalized = str(source or "").strip()
+    return REGISTRATION_SOURCE_LABELS.get(normalized, "后台创建")
+
+
+def _serialize_wechat_identity(identity: WechatIdentity | None) -> dict:
+    if identity is None:
+        return {}
+    profile = identity.profile if isinstance(identity.profile, dict) else {}
+    return {
+        "id": identity.id,
+        "openid_masked": _mask_identifier(identity.openid),
+        "unionid_masked": _mask_identifier(identity.unionid),
+        "profile_nickname": str(profile.get("nickname") or "").strip() or None,
+        "last_login_at": identity.last_login_at.isoformat() if identity.last_login_at else None,
+    }
+
+
+async def _enrich_user_rows(rows: list[dict]) -> list[dict]:
+    invite_code_ids = [item.get("invite_code_id") for item in rows if item.get("invite_code_id")]
+    dept_ids = [item.get("dept_id") for item in rows if item.get("dept_id")]
+    user_ids = [item.get("id") for item in rows if item.get("id")]
+
+    invite_map = {}
+    dept_map = {}
+    wechat_map = {}
+
+    if invite_code_ids:
+        invite_objs = await invite_code_controller.model.filter(id__in=invite_code_ids)
+        invite_map = {invite.id: await invite.to_dict() for invite in invite_objs}
+
+    if dept_ids:
+        dept_objs = await dept_controller.model.filter(id__in=dept_ids)
+        dept_map = {dept.id: await dept.to_dict() for dept in dept_objs}
+
+    if user_ids:
+        wechat_rows = await WechatIdentity.filter(user_id__in=user_ids).order_by("-last_login_at", "-id")
+        for identity in wechat_rows:
+            if identity.user_id not in wechat_map:
+                wechat_map[identity.user_id] = identity
+
+    for item in rows:
+        dept_id = item.pop("dept_id", None)
+        invite_code_id = item.get("invite_code_id")
+        registration_source = str(item.get("registration_source") or "").strip()
+        identity = wechat_map.get(item.get("id"))
+
+        item["dept"] = dept_map.get(dept_id, {}) if dept_id else {}
+        item["invite_code"] = invite_map.get(invite_code_id, {}) if invite_code_id else {}
+        item["registration_source_label"] = _registration_source_label(registration_source)
+        item["wechat_identity"] = _serialize_wechat_identity(identity)
+        item["wechat_bound"] = identity is not None
+        item["is_wechat_user"] = bool(identity is not None or registration_source.startswith("wechat_"))
+
+    return rows
 
 
 @router.get("/list", summary="获取用户列表")
@@ -38,24 +115,16 @@ async def list_user(
 
     total, user_objs = await user_controller.list(page=page, page_size=page_size, search=q)
     data = [await obj.to_dict(m2m=True, exclude_fields=["password"]) for obj in user_objs]
-    invite_code_ids = [item.get("invite_code_id") for item in data if item.get("invite_code_id")]
-    invite_map = {}
-    if invite_code_ids:
-        invite_objs = await invite_code_controller.model.filter(id__in=invite_code_ids)
-        invite_map = {invite.id: await invite.to_dict() for invite in invite_objs}
-    for item in data:
-        current_dept_id = item.pop("dept_id", None)
-        item["dept"] = await (await dept_controller.get(id=current_dept_id)).to_dict() if current_dept_id else {}
-        invite_code_id = item.get("invite_code_id")
-        item["invite_code"] = invite_map.get(invite_code_id, {}) if invite_code_id else {}
+    await _enrich_user_rows(data)
     return SuccessExtra(data=data, total=total, page=page, page_size=page_size)
 
 
 @router.get("/get", summary="获取用户详情")
 async def get_user(user_id: int = Query(..., description="用户 ID")):
     user_obj = await user_controller.get(id=user_id)
-    user_dict = await user_obj.to_dict(exclude_fields=["password"])
-    return Success(data=user_dict)
+    user_dict = await user_obj.to_dict(m2m=True, exclude_fields=["password"])
+    enriched_rows = await _enrich_user_rows([user_dict])
+    return Success(data=enriched_rows[0] if enriched_rows else user_dict)
 
 
 @router.get("/metrics", summary="获取用户统计")
