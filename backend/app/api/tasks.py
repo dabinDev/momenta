@@ -12,13 +12,16 @@ from app.core.ctx import CTX_USER_ID
 from app.core.dependency import DependAuth
 from app.schemas.base import Success
 from app.schemas.video_task import (
+    CopyCreateIn,
     CustomVideoTaskCreateIn,
+    ImageGenerateIn,
     PromptGenerateIn,
     StarterVideoTaskCreateIn,
     TextTransformIn,
     VideoTaskCreateIn,
 )
 from app.services.business_gateway import business_gateway_service
+from app.services.image_gateway import ImageGatewayError
 from app.services.legacy_gateway import LegacyGatewayError
 from app.services.llm_gateway import LLMGatewayError
 from app.services.local_media import LocalMediaError
@@ -119,6 +122,98 @@ def _normalize_task_source(value: str | None) -> str:
     return "app"
 
 
+async def _record_copy_history(
+    *,
+    user_id: int,
+    source_text: str,
+    template_key: str | None,
+    payload,
+) -> None:
+    if not isinstance(payload, dict):
+        payload = {"text": str(payload or "")}
+    generated_text = str(payload.get("text") or payload.get("result") or "").strip()
+    provider_payload = {
+        "data": {
+            **payload,
+            "status": "completed",
+            "progress": 100,
+            "text": generated_text,
+        },
+        "request": {
+            "creation_kind": "copy",
+            "template_key": template_key,
+            "source_text": source_text,
+        },
+    }
+    await task_controller.create_task(
+        user_id=user_id,
+        task_source="h5",
+        task_type="copywriting",
+        provider="llm",
+        input_text=source_text,
+        polished_text=None,
+        prompt=generated_text,
+        duration=0,
+        images=[],
+        provider_payload=provider_payload,
+    )
+
+
+async def _record_image_history(
+    *,
+    user_id: int,
+    prompt: str,
+    images: list[str],
+    payload,
+    points_cost: int = 0,
+    points_charge_token: str | None = None,
+) -> None:
+    if not isinstance(payload, dict):
+        payload = {"image_url": str(payload or "")}
+    image_url = _first_image_url(payload)
+    provider_payload = {
+        "data": {
+            **payload,
+            "status": "completed",
+            "progress": 100,
+            "prompt": prompt,
+            "cover_image_url": image_url,
+        },
+        "request": {
+            "creation_kind": "image",
+            "source_images": images,
+        },
+    }
+    await task_controller.create_task(
+        user_id=user_id,
+        task_source="h5",
+        task_type="image_generation",
+        provider="image",
+        input_text=prompt,
+        polished_text=None,
+        prompt=prompt,
+        duration=0,
+        images=images,
+        provider_payload=provider_payload,
+        points_cost=points_cost,
+        points_charge_token=points_charge_token,
+    )
+
+
+def _first_image_url(payload: dict) -> str:
+    for key in ("image_url", "url", "cover_image_url", "coverImageUrl"):
+        value = str(payload.get(key) or "").strip()
+        if value:
+            return value
+    images = payload.get("images")
+    if isinstance(images, list):
+        for item in images:
+            value = str(item or "").strip()
+            if value:
+                return value
+    return ""
+
+
 @router.post("/upload-images", summary="Upload reference images", dependencies=[DependAuth])
 async def upload_images(images: list[UploadFile] = File(...)):
     user_id = CTX_USER_ID.get()
@@ -183,6 +278,78 @@ async def generate_prompt(req_in: PromptGenerateIn):
         )
     except (LegacyGatewayError, LLMGatewayError) as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return Success(data=payload)
+
+
+@router.post("/create-copy", summary="Create copywriting text", dependencies=[DependAuth])
+async def create_copy(req_in: CopyCreateIn):
+    user_id = CTX_USER_ID.get()
+    try:
+        payload = await business_gateway_service.create_copy(
+            user_id=user_id,
+            text=req_in.text,
+            template_key=req_in.template_key,
+        )
+    except LLMGatewayError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    await _record_copy_history(
+        user_id=user_id,
+        source_text=req_in.text,
+        template_key=req_in.template_key,
+        payload=payload,
+    )
+    return Success(data=payload)
+
+
+@router.post("/generate-image", summary="Generate image", dependencies=[DependAuth])
+async def generate_image(req_in: ImageGenerateIn):
+    prompt = (req_in.prompt or "").strip()
+    images = [item for item in req_in.images if str(item or "").strip()]
+    if not prompt and not images:
+        raise HTTPException(status_code=400, detail="请输入图片描述或上传参考图")
+
+    user_id = CTX_USER_ID.get()
+    charge_info = None
+    try:
+        charge_info = await points_controller.reserve_image_generation_points(
+            user_id=user_id,
+            task_source="h5",
+        )
+        payload = await business_gateway_service.generate_image(
+            user_id=user_id,
+            prompt=prompt,
+            images=images,
+        )
+        if not isinstance(payload, dict):
+            payload = {"image_url": str(payload or "")}
+        payload = {
+            **payload,
+            "points_cost": int(charge_info["points_cost"]),
+            "points_balance": int(charge_info["points_balance"]),
+        }
+        await _record_image_history(
+            user_id=user_id,
+            prompt=prompt,
+            images=images,
+            payload=payload,
+            points_cost=int(charge_info["points_cost"]),
+            points_charge_token=str(charge_info["charge_token"]),
+        )
+    except (ImageGatewayError, LocalMediaError) as exc:
+        if charge_info:
+            await points_controller.refund_image_generation_points(
+                user_id=user_id,
+                charge_token=str(charge_info["charge_token"]),
+            )
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception:
+        if charge_info:
+            await points_controller.refund_image_generation_points(
+                user_id=user_id,
+                charge_token=str(charge_info["charge_token"]),
+                reason="图片任务创建失败，积分已退回",
+            )
+        raise
     return Success(data=payload)
 
 
@@ -384,6 +551,7 @@ async def list_tasks(
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(10, ge=1, le=100, description="Page size"),
     filter: str = Query("all", description="Task status filter"),
+    type: str = Query("all", description="Creation type filter"),
 ):
     user_id = CTX_USER_ID.get()
     total, tasks = await task_controller.list_user_tasks(
@@ -391,6 +559,7 @@ async def list_tasks(
         page=page,
         page_size=limit,
         status=filter,
+        creation_type=type,
     )
     tasks = await task_controller.sync_tasks_for_list(
         tasks,

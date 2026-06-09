@@ -1,13 +1,13 @@
 <template>
-  <div class="workspace">
-    <article class="surface-card">
-      <div class="section-head">
+  <div class="workspace workspace--history">
+    <article class="surface-card history-card">
+      <div class="section-head history-head">
         <div>
-          <p class="eyebrow">任务概览</p>
+          <p class="eyebrow">创作记录</p>
           <h3>历史记录</h3>
-          <p>任务状态、扣分结果、重试与下载逻辑全部来自统一后端接口。</p>
+          <p>文案、图片和视频结果都会保存在这里，可按创作类型和任务状态筛选查看。</p>
         </div>
-        <div class="button-row">
+        <div class="button-row history-head__actions">
           <button class="secondary-btn" type="button" :disabled="loading" @click="loadHistory(true)">
             {{ loading ? '刷新中...' : '刷新' }}
           </button>
@@ -34,22 +34,42 @@
         </div>
       </div>
 
-      <div class="chip-row chip-row--filter">
-        <button
-          v-for="item in filters"
-          :key="item.value"
-          class="chip chip--button"
-          :class="{ 'is-active': filter === item.value }"
-          type="button"
-          @click="changeFilter(item.value)"
-        >
-          {{ item.label }}
-        </button>
-      </div>
+      <section class="history-filter-panel">
+        <div class="history-filter-group">
+          <span>创作类型</span>
+          <div class="chip-row chip-row--filter">
+            <button
+              v-for="item in typeFilters"
+              :key="item.value"
+              class="chip chip--button"
+              :class="{ 'is-active': typeFilter === item.value }"
+              type="button"
+              @click="changeTypeFilter(item.value)"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+        </div>
+        <div class="history-filter-group">
+          <span>任务状态</span>
+          <div class="chip-row chip-row--filter">
+            <button
+              v-for="item in statusFilters"
+              :key="item.value"
+              class="chip chip--button"
+              :class="{ 'is-active': statusFilter === item.value }"
+              type="button"
+              @click="changeStatusFilter(item.value)"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+        </div>
+      </section>
 
-      <div v-if="loading && !tasks.length" class="empty-placeholder">正在加载任务记录...</div>
-      <div v-else-if="!tasks.length" class="empty-placeholder">还没有任务记录，先去创作一条视频吧。</div>
-      <div v-else class="task-list">
+      <div v-if="loading && !tasks.length" class="empty-placeholder">正在加载创作记录...</div>
+      <div v-else-if="!tasks.length" class="empty-placeholder">{{ emptyText }}</div>
+      <div v-else class="task-list history-list">
         <TaskCard
           v-for="task in tasks"
           :key="task.id"
@@ -93,20 +113,22 @@ import TaskCard from '@/components/TaskCard.vue'
 import VideoPreviewSheet from '@/components/VideoPreviewSheet.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
 import { isWeChatBrowser } from '@/utils/browser'
+import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
+import {
+  HISTORY_STATUS_FILTERS,
+  HISTORY_TYPE_FILTERS,
+  buildHistoryQuery,
+} from '@/utils/historyItems'
 
 const authStore = useAuthStore()
 const toastStore = useToastStore()
 
-const filters = [
-  { label: '全部', value: 'all' },
-  { label: '已完成', value: 'completed' },
-  { label: '处理中', value: 'processing' },
-  { label: '失败', value: 'failed' },
-]
+const typeFilters = HISTORY_TYPE_FILTERS
+const statusFilters = HISTORY_STATUS_FILTERS
 
-const filter = ref('all')
+const typeFilter = ref('all')
+const statusFilter = ref('all')
 const loading = ref(false)
 const tasks = ref([])
 const summary = ref({
@@ -134,15 +156,30 @@ const totalPages = computed(() =>
 const hasProcessingTasks = computed(() =>
   tasks.value.some((task) => ['queued', 'processing'].includes(task?.status))
 )
+const emptyText = computed(() => {
+  if (typeFilter.value === 'copy') {
+    return '还没有文案创作记录，去文案页生成一条试试。'
+  }
+  if (typeFilter.value === 'image') {
+    return '还没有图片创作记录，去图片页生成一张试试。'
+  }
+  if (typeFilter.value === 'video') {
+    return '还没有视频创作记录，去视频页生成一条试试。'
+  }
+  return '还没有创作记录，先去创建页面生成内容吧。'
+})
 
 async function loadHistory(reset = false, page = 1) {
   loading.value = true
   try {
-    const list = await api.listTasks({
-      page,
-      limit: pagination.pageSize,
-      filter: filter.value,
-    })
+    const list = await api.listTasks(
+      buildHistoryQuery({
+        page,
+        pageSize: pagination.pageSize,
+        status: statusFilter.value,
+        type: typeFilter.value,
+      })
+    )
     tasks.value = Array.isArray(list?.items) ? list.items : []
     pagination.page = Number(list?.page || page)
     pagination.total = Number(list?.total || 0)
@@ -195,11 +232,19 @@ function syncPolling() {
   stopPolling()
 }
 
-function changeFilter(nextFilter) {
-  if (filter.value === nextFilter) {
+function changeTypeFilter(nextFilter) {
+  if (typeFilter.value === nextFilter) {
     return
   }
-  filter.value = nextFilter
+  typeFilter.value = nextFilter
+  loadHistory(true, 1)
+}
+
+function changeStatusFilter(nextFilter) {
+  if (statusFilter.value === nextFilter) {
+    return
+  }
+  statusFilter.value = nextFilter
   loadHistory(true, 1)
 }
 
@@ -253,13 +298,13 @@ async function handleRetry(task) {
 }
 
 async function handleDelete(task) {
-  if (!window.confirm('确定删除这条任务记录吗？')) {
+  if (!window.confirm('确定删除这条创作记录吗？')) {
     return
   }
 
   try {
     await api.deleteTask(task.id)
-    toastStore.push('任务记录已删除', 'success')
+    toastStore.push('创作记录已删除', 'success')
     await loadHistory(true, pagination.page)
   } catch (error) {
     toastStore.push(error.message || '删除失败', 'danger')

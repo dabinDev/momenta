@@ -12,6 +12,7 @@ from app.services.config_store import get_client_feature_payload
 
 class PointsController:
     invite_reward_points = 30
+    image_generation_cost = 1
 
     async def get_feature_flags(self) -> dict:
         return await get_client_feature_payload()
@@ -218,6 +219,51 @@ class PointsController:
             "charged": True,
         }
 
+    async def reserve_image_generation_points(
+        self,
+        *,
+        user_id: int,
+        task_source: str,
+    ) -> dict:
+        feature_flags = await self.get_feature_flags()
+        user = await User.get(id=user_id)
+        if not feature_flags["points_enabled"] or self.image_generation_cost <= 0:
+            return {
+                "charge_token": "",
+                "points_cost": 0,
+                "points_balance": int(user.points_balance or 0),
+                "ledger_id": None,
+                "charged": False,
+            }
+
+        charge_token = uuid4().hex
+        insufficient_balance_message = (
+            "积分不足，请先前往 App 内充值后再生成图片"
+            if feature_flags["payment_enabled"]
+            else "积分不足，当前充值功能未开启，请联系管理员"
+        )
+        ledger, user = await self.apply_points_change(
+            user_id=user_id,
+            change_amount=-self.image_generation_cost,
+            transaction_type="image_consume",
+            title="图片生成扣费",
+            remark="提交图片生成任务",
+            unique_key=f"image_consume:{charge_token}",
+            insufficient_balance_message=insufficient_balance_message,
+            meta={
+                "task_source": task_source,
+                "task_type": "image",
+                "points_cost": self.image_generation_cost,
+            },
+        )
+        return {
+            "charge_token": charge_token,
+            "points_cost": self.image_generation_cost,
+            "points_balance": user.points_balance,
+            "ledger_id": ledger.id,
+            "charged": True,
+        }
+
     async def refund_video_generation_points(
         self,
         *,
@@ -267,6 +313,60 @@ class PointsController:
                 remark=reason,
                 task_id=task_id,
                 unique_key=f"video_refund:{normalized_token}",
+                meta={"charge_token": normalized_token},
+                using_db=connection,
+            )
+            return ledger, user
+
+    async def refund_image_generation_points(
+        self,
+        *,
+        user_id: int,
+        charge_token: str,
+        task_id: int | None = None,
+        reason: str = "图片生成失败，积分已退回",
+    ) -> tuple[PointLedger | None, User | None]:
+        normalized_token = str(charge_token or "").strip()
+        if not normalized_token:
+            return None, None
+
+        async with in_transaction() as connection:
+            refunded = await PointLedger.filter(unique_key=f"image_refund:{normalized_token}").using_db(connection).first()
+            if refunded:
+                user = await User.filter(id=user_id).using_db(connection).first()
+                return refunded, user
+
+            original = await (
+                PointLedger.filter(
+                    user_id=user_id,
+                    unique_key=f"image_consume:{normalized_token}",
+                    transaction_type="image_consume",
+                )
+                .using_db(connection)
+                .first()
+            )
+            if not original:
+                return None, None
+
+            refund_amount = abs(int(original.change_amount or 0))
+            if refund_amount <= 0:
+                return None, None
+
+            user = await self._get_locked_user(user_id=user_id, connection=connection)
+            user.points_balance = int(user.points_balance or 0) + refund_amount
+            user.total_points_spent = max(int(user.total_points_spent or 0) - refund_amount, 0)
+            await user.save(using_db=connection, update_fields=["points_balance", "total_points_spent"])
+
+            ledger = await PointLedger.create(
+                user_id=user.id,
+                change_amount=refund_amount,
+                balance_after=user.points_balance,
+                direction="credit",
+                transaction_type="image_refund",
+                title="图片失败退回积分",
+                remark=reason,
+                task_id=task_id,
+                unique_key=f"image_refund:{normalized_token}",
                 meta={"charge_token": normalized_token},
                 using_db=connection,
             )

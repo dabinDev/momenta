@@ -7,6 +7,7 @@ from app.models.video_task import VideoTask
 from app.services.ai_template_registry import ai_template_registry_service
 from app.services.config_store import resolve_effective_user_app_config
 from app.services.legacy_gateway import legacy_gateway_service
+from app.services.image_gateway import ImageGatewayError, image_gateway_service
 from app.services.llm_gateway import LLMGatewayError, llm_gateway_service
 from app.services.local_media import local_media_service
 from app.services.video_gateway import VideoGatewayError, video_gateway_service
@@ -74,6 +75,32 @@ class BusinessGatewayService:
             payload.setdefault("prompt_template_key", prompt_template.key)
             payload.setdefault("prompt_template_name", prompt_template.name)
         return payload
+
+    async def create_copy(self, *, user_id: int, text: str, template_key: str | None = None) -> Any:
+        config = await resolve_effective_user_app_config(user_id)
+        if not llm_gateway_service.is_configured(config):
+            raise LLMGatewayError("文字创作服务暂未配置，请联系管理员")
+        return await llm_gateway_service.create_copy(
+            config=config,
+            text=text,
+            template_key=template_key,
+        )
+
+    async def generate_image(self, *, user_id: int, prompt: str | None, images: list[str]) -> Any:
+        config = await resolve_effective_user_app_config(user_id)
+        if not image_gateway_service.is_configured(config):
+            raise ImageGatewayError("图片生成服务暂未配置，请联系管理员")
+
+        public_images = [
+            await local_media_service.ensure_public_image_url(image)
+            for image in images
+            if image
+        ]
+        return await image_gateway_service.generate_image(
+            config=config,
+            prompt=(prompt or "").strip() or "请根据参考图生成一张适合短视频使用的图片。",
+            images=public_images,
+        )
 
     async def generate_video(
         self,

@@ -444,6 +444,29 @@ function handleAlipayToggle(value) {
                 <strong>{{ globalForm.image_model || '未启用' }}</strong>
               </div>
             </div>
+
+            <section class="platform-service-section">
+              <div>
+                <h4>图片生成接口</h4>
+                <p>H5 图片创作会读取这里的图片服务配置；留空时继续使用统一平台地址或统一 SK。</p>
+              </div>
+              <div class="platform-service-grid">
+                <NFormItem label="图片服务地址">
+                  <NInput v-model:value="globalForm.image_base_url" placeholder="留空则使用平台 Base URL" />
+                </NFormItem>
+                <NFormItem label="图片服务 SK">
+                  <NInput
+                    v-model:value="globalForm.image_api_key"
+                    type="password"
+                    show-password-on="mousedown"
+                    placeholder="留空则使用全局平台 SK"
+                  />
+                </NFormItem>
+                <NFormItem label="图片生成模型">
+                  <NInput v-model:value="globalForm.image_model" placeholder="例如：gpt-image-2 或平台图片模型名称" />
+                </NFormItem>
+              </div>
+            </section>
           </NForm>
 
           <div class="platform-panel__footer">
@@ -568,6 +591,29 @@ function handleAlipayToggle(value) {
                   <NInput v-model:value="privateForm.image_model" placeholder="留空则跟随平台图片模型" />
                 </NFormItem>
               </div>
+
+              <section class="platform-service-section platform-service-section--private">
+                <div>
+                  <h4>专属图片生成接口</h4>
+                  <p>仅在该用户开启并启用专属通道后生效；留空字段会继续跟随平台全局配置。</p>
+                </div>
+                <div class="platform-service-grid">
+                  <NFormItem label="专属图片服务地址">
+                    <NInput v-model:value="privateForm.image_base_url" placeholder="留空则跟随平台图片服务地址" />
+                  </NFormItem>
+                  <NFormItem label="专属图片服务 SK">
+                    <NInput
+                      v-model:value="privateForm.image_api_key"
+                      type="password"
+                      show-password-on="mousedown"
+                      placeholder="留空则跟随平台图片服务 SK"
+                    />
+                  </NFormItem>
+                  <NFormItem label="专属图片模型">
+                    <NInput v-model:value="privateForm.image_model" placeholder="留空则跟随平台图片模型" />
+                  </NFormItem>
+                </div>
+              </section>
             </NForm>
 
             <div class="private-panel__footer">
@@ -642,6 +688,7 @@ function handleAlipayToggle(value) {
 .platform-grid,
 .private-layout,
 .platform-form__models,
+.platform-service-grid,
 .platform-rules,
 .private-form__models {
   display: grid;
@@ -659,6 +706,7 @@ function handleAlipayToggle(value) {
 .platform-card,
 .platform-panel,
 .platform-model-chip,
+.platform-service-section,
 .platform-rule,
 .private-list,
 .private-panel,
@@ -756,8 +804,30 @@ function handleAlipayToggle(value) {
 }
 
 .platform-form__models,
+.platform-service-grid,
 .private-form__models {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.platform-service-section {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.platform-service-section h4 {
+  margin: 0;
+  color: var(--app-text);
+}
+
+.platform-service-section p {
+  margin: 6px 0 0;
+  color: var(--app-muted);
+  line-height: 1.7;
+}
+
+.platform-service-section--private {
+  background: rgba(255, 255, 255, 0.62);
 }
 
 .platform-panel__footer,
@@ -851,6 +921,7 @@ function handleAlipayToggle(value) {
 
   .platform-summary,
   .platform-form__models,
+  .platform-service-grid,
   .private-form__models {
     grid-template-columns: 1fr;
   }

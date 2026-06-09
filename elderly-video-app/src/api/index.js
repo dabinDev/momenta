@@ -70,6 +70,22 @@ export function generatePrompt(data) {
   })
 }
 
+export function createCopy(data) {
+  return request({
+    url: '/api/create-copy',
+    method: 'post',
+    data,
+  })
+}
+
+export function generateImage(data) {
+  return request({
+    url: '/api/generate-image',
+    method: 'post',
+    data,
+  })
+}
+
 export function uploadImages(files) {
   const formData = new FormData()
   files.forEach((file) => {

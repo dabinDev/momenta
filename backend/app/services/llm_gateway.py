@@ -47,6 +47,20 @@ class OpenAICompatibleLLMService:
         )
         return {"text": result}
 
+    async def create_copy(self, *, config: UserAppConfig, text: str, template_key: str | None) -> dict[str, str]:
+        template_name = self._copy_template_name(template_key)
+        result = await self._chat(
+            config=config,
+            system_prompt=(
+                f"你是资深中文短视频文案创作者。请根据用户输入创作一段{template_name}文案。"
+                "文案要适合中老年用户阅读和口播，表达自然、亲切、有画面感。"
+                "只输出文案正文，不要解释，不要加引号。"
+            ),
+            user_prompt=text,
+            temperature=0.6,
+        )
+        return {"text": result, "template_key": (template_key or "").strip()}
+
     async def generate_prompt(
         self,
         *,
@@ -128,6 +142,17 @@ class OpenAICompatibleLLMService:
                     fragments.append(str(item["text"]))
             return "".join(fragments).strip()
         return ""
+
+    @staticmethod
+    def _copy_template_name(template_key: str | None) -> str:
+        names = {
+            "sales": "带货",
+            "intro": "介绍",
+            "blessing": "祝福",
+            "spoken": "口播",
+        }
+        normalized = str(template_key or "").strip().lower()
+        return names.get(normalized, "短视频")
 
     @staticmethod
     def _build_url(base_url: str, versioned_path: str) -> str:

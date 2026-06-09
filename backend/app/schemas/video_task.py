@@ -13,6 +13,23 @@ class PromptGenerateIn(TextTransformIn):
     )
 
 
+class CopyCreateIn(TextTransformIn):
+    template_key: str | None = Field(
+        default=None,
+        description="Copywriting template key",
+        max_length=100,
+    )
+
+
+class ImageGenerateIn(BaseModel):
+    prompt: str | None = Field(
+        default=None,
+        description="Image generation prompt",
+        max_length=4000,
+    )
+    images: list[str] = Field(default_factory=list, description="Reference image URLs")
+
+
 class VideoTaskCreateIn(BaseModel):
     task_source: str | None = Field(default=None, description="Client source", max_length=20)
     input_text: str | None = Field(default=None, description="Original input text")

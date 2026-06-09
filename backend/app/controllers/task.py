@@ -537,9 +537,11 @@ class TaskController:
         page: int,
         page_size: int,
         status: str = "all",
+        creation_type: str = "all",
     ) -> tuple[int, list[VideoTask]]:
         query = VideoTask.filter(user_id=user_id, is_deleted=False)
         query = self._apply_status_filter(query, status)
+        query = self._apply_creation_type_filter(query, creation_type)
         total = await query.count()
         items = await query.offset((page - 1) * page_size).limit(page_size).order_by("-created_at")
         return total, items
@@ -614,6 +616,18 @@ class TaskController:
         if normalized == "processing":
             return query.filter(status__in=list(self.processing_statuses))
         return query.filter(status=normalized)
+
+    def _apply_creation_type_filter(self, query, creation_type: str):
+        normalized = str(creation_type or "").strip().lower()
+        if not normalized or normalized == "all":
+            return query
+        if normalized == "copy":
+            return query.filter(task_type="copywriting")
+        if normalized == "image":
+            return query.filter(task_type="image_generation")
+        if normalized == "video":
+            return query.exclude(task_type__in=["copywriting", "image_generation"])
+        return query
 
     async def mark_deleted(self, *, task_id: int, user_id: int | None = None) -> None:
         filters: dict[str, Any] = {

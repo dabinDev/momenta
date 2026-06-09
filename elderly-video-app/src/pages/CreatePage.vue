@@ -1,6 +1,153 @@
 <template>
   <div class="workspace workspace--create">
-    <section class="workspace-grid">
+    <nav class="create-tabbar" aria-label="创作类型">
+      <button
+        v-for="tab in createTabs"
+        :key="tab.key"
+        class="create-tabbar__item"
+        :class="{ 'is-active': activeCreateTab === tab.key }"
+        type="button"
+        @click="setCreateTab(tab.key)"
+      >
+        <img v-if="tab.icon" :src="tab.icon" :alt="tab.label" />
+        <span v-else class="create-tabbar__fallback-icon">▶</span>
+        <strong>{{ tab.label }}</strong>
+      </button>
+    </nav>
+
+    <section v-if="activeCreateTab === 'copy'" class="workspace-single">
+      <article class="surface-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">文案创作</p>
+            <h3>AI 文案</h3>
+            <p>输入主题或一句需求，选择模板后生成可直接使用的长文案。</p>
+          </div>
+        </div>
+
+        <div class="form-stack">
+          <label class="field">
+            <span>输入内容</span>
+            <textarea
+              v-model.trim="copyForm.inputText"
+              rows="4"
+              placeholder="例如：养老、生日祝福、茶杯、家乡美食..."
+            />
+          </label>
+
+          <section class="block-stack">
+            <div class="inline-head">
+              <div>
+                <h4>文案模板</h4>
+                <p>选择一个方向，AI 会按对应语气生成文案。</p>
+              </div>
+            </div>
+            <div class="chip-row">
+              <button
+                v-for="template in copyTemplates"
+                :key="template.key"
+                class="chip chip--button"
+                :class="{ 'is-active': copyForm.templateKey === template.key }"
+                type="button"
+                @click="copyForm.templateKey = template.key"
+              >
+                {{ template.label }}
+              </button>
+            </div>
+          </section>
+
+          <div class="button-row">
+            <button class="primary-btn" type="button" :disabled="creatingCopy" @click="handleCreateCopy">
+              {{ creatingCopy ? '生成中...' : `AI 生成文案${copyCostLabel ? ` · ${copyCostLabel}` : ''}` }}
+            </button>
+            <button class="secondary-btn" type="button" :disabled="!copyForm.outputText" @click="handleCopyOutput">
+              复制文案
+            </button>
+          </div>
+
+          <label class="field">
+            <span>生成结果</span>
+            <textarea
+              v-model="copyForm.outputText"
+              class="copy-output"
+              rows="12"
+              placeholder="生成后的文案会显示在这里，也可以继续手动修改。"
+            />
+          </label>
+        </div>
+      </article>
+    </section>
+
+    <section v-else-if="activeCreateTab === 'image'" class="workspace-single">
+      <article class="surface-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">图片创作</p>
+            <h3>AI 图片</h3>
+            <p>输入图片描述，也可以上传最多 3 张参考图，生成结果会展示在下方。</p>
+          </div>
+        </div>
+
+        <div class="form-stack">
+          <label class="field">
+            <span>图片描述</span>
+            <textarea
+              v-model.trim="imageForm.prompt"
+              rows="3"
+              placeholder="例如：一张温暖明亮的家庭生日合影，适合短视频封面..."
+            />
+          </label>
+
+          <section class="block-stack">
+            <div class="inline-head">
+              <div>
+                <h4>参考图片</h4>
+                <p>可选，最多上传 3 张，用来参考人物、场景或风格。</p>
+              </div>
+              <label class="secondary-btn secondary-btn--file">
+                选择图片
+                <input type="file" accept="image/*" multiple @change="handleCreativeImagesSelected" />
+              </label>
+            </div>
+            <div class="upload-grid">
+              <div
+                v-for="(image, index) in creativeImageSlots"
+                :key="image?.id || `creative-slot-${index}`"
+                class="upload-tile"
+                :class="{ 'upload-tile--empty': !image }"
+              >
+                <template v-if="image">
+                  <img :src="image.url || image.path" :alt="image.name" />
+                  <button type="button" class="upload-remove" @click="removeCreativeImage(index)">×</button>
+                </template>
+                <template v-else>
+                  <span>图片 {{ index + 1 }}</span>
+                  <small>待上传</small>
+                </template>
+              </div>
+            </div>
+          </section>
+
+          <div class="submit-wrap">
+            <button class="primary-btn" type="button" :disabled="generatingImage" @click="handleGenerateImage">
+              {{ generatingImage ? '生成中...' : `生成图片${imageCostLabel ? ` · ${imageCostLabel}` : ''}` }}
+            </button>
+          </div>
+
+          <section class="generated-image-panel" :class="{ 'is-empty': !generatedImage.url }">
+            <template v-if="generatedImage.url">
+              <img :src="generatedImage.url" alt="AI 生成图片" />
+            </template>
+            <template v-else>
+              <strong>生成图片会显示在这里</strong>
+              <span>可以只输入文字，也可以结合参考图生成。</span>
+            </template>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <section v-else class="workspace-grid">
       <article class="surface-card">
         <div class="section-head">
           <div>
@@ -8,7 +155,7 @@
             <h3>{{ modeInfo.title || modeInfo.label || 'AI 快速创作' }}</h3>
             <p>{{ modeInfo.subtitle || '先输入内容，再完成语音转文字、AI 校准和提示词生成。' }}</p>
           </div>
-          <button class="secondary-btn" type="button" @click="modeSheetOpen = true">
+          <button v-if="false" class="secondary-btn" type="button" @click="modeSheetOpen = true">
             {{ modeInfo.label || '切换模式' }}
           </button>
         </div>
@@ -214,6 +361,7 @@
     </section>
 
     <AppSheet
+      v-if="false"
       v-model="modeSheetOpen"
       title="创作入口"
       subtitle="简单、入门、自定义三种入口与 App 保持统一。"
@@ -262,6 +410,14 @@ import {
   buildCreateTaskPayload,
   canConsumePointsBeforeCreate,
 } from '@/utils/createTaskPayload'
+import {
+  COPY_TEMPLATES,
+  CREATE_TABS,
+  buildImageCreationPayload,
+  canConsumePointsForCreation,
+  creationCostLabel,
+  hasImageCreationSignal,
+} from '@/utils/createTabs'
 import { APP_TAB_RESELECT_EVENT, emitRechargeRequest } from '@/utils/events'
 import { createWavRecorder } from '@/utils/wavRecorder'
 import { statusMeta } from '@/utils/format'
@@ -273,10 +429,13 @@ const loadingWorkbench = ref(false)
 const correcting = ref(false)
 const prompting = ref(false)
 const submitting = ref(false)
+const creatingCopy = ref(false)
+const generatingImage = ref(false)
 const uploadingReferenceVideo = ref(false)
 const modeSheetOpen = ref(false)
 const recorderInstance = ref(null)
 const pollTimer = ref(null)
+const activeCreateTab = ref('video')
 
 const preview = reactive({
   visible: false,
@@ -298,6 +457,14 @@ const form = reactive({
   selectedPromptTemplateKey: '',
   selectedVideoTemplateKey: '',
 })
+const copyForm = reactive({
+  inputText: '',
+  templateKey: 'sales',
+  outputText: '',
+})
+const imageForm = reactive({
+  prompt: '',
+})
 const correctionDraft = reactive({
   rawText: '',
   correctedText: '',
@@ -307,11 +474,19 @@ const currentTask = ref(null)
 const workbench = ref(null)
 const activeMode = ref('simple')
 const uploadedImages = ref([])
+const uploadedCreativeImages = ref([])
+const generatedImage = reactive({
+  url: '',
+})
 const referenceVideo = reactive({
   url: '',
   name: '',
 })
 
+const createTabs = CREATE_TABS
+const copyTemplates = COPY_TEMPLATES
+const copyCostLabel = computed(() => creationCostLabel('copy', authStore.user))
+const imageCostLabel = computed(() => creationCostLabel('image', authStore.user))
 const modes = computed(() => workbench.value?.modes || [])
 const videoTemplates = computed(() => workbench.value?.video_templates || [])
 const durations = computed(() => workbench.value?.durations?.length ? workbench.value.durations : [5, 10, 20])
@@ -366,6 +541,13 @@ const modeAssetSubtitle = computed(() => {
 })
 const imageSlots = computed(() => {
   const slots = [...uploadedImages.value]
+  while (slots.length < 3) {
+    slots.push(null)
+  }
+  return slots.slice(0, 3)
+})
+const creativeImageSlots = computed(() => {
+  const slots = [...uploadedCreativeImages.value]
   while (slots.length < 3) {
     slots.push(null)
   }
@@ -460,8 +642,17 @@ function selectTemplate(template) {
   }
 }
 
+function setCreateTab(tabKey) {
+  activeCreateTab.value = tabKey
+}
+
 function removeImage(index) {
   uploadedImages.value.splice(index, 1)
+}
+
+function removeCreativeImage(index) {
+  uploadedCreativeImages.value.splice(index, 1)
+  generatedImage.url = ''
 }
 
 function clearCorrectionDraft() {
@@ -484,6 +675,28 @@ async function handleImagesSelected(event) {
     const result = await api.uploadImages(fileList)
     const images = Array.isArray(result?.images) ? result.images : Array.isArray(result) ? result : []
     uploadedImages.value = [...uploadedImages.value, ...images].slice(0, 3)
+    toastStore.push(`已上传 ${images.length} 张参考图`, 'success')
+  } catch (error) {
+    toastStore.push(error.message || '上传图片失败', 'danger')
+  }
+}
+
+async function handleCreativeImagesSelected(event) {
+  const fileList = Array.from(event.target.files || [])
+  event.target.value = ''
+  if (!fileList.length) {
+    return
+  }
+  if (uploadedCreativeImages.value.length + fileList.length > 3) {
+    toastStore.push('最多只能上传 3 张参考图', 'warn')
+    return
+  }
+
+  try {
+    const result = await api.uploadImages(fileList)
+    const images = Array.isArray(result?.images) ? result.images : Array.isArray(result) ? result : []
+    uploadedCreativeImages.value = [...uploadedCreativeImages.value, ...images].slice(0, 3)
+    generatedImage.url = ''
     toastStore.push(`已上传 ${images.length} 张参考图`, 'success')
   } catch (error) {
     toastStore.push(error.message || '上传图片失败', 'danger')
@@ -555,6 +768,82 @@ async function handleGeneratePrompt() {
     toastStore.push(error.message || '提示词生成失败', 'danger')
   } finally {
     prompting.value = false
+  }
+}
+
+async function handleCreateCopy() {
+  if (!copyForm.inputText) {
+    toastStore.push('请先输入文案主题或需求', 'warn')
+    return
+  }
+
+  creatingCopy.value = true
+  try {
+    const result = await api.createCopy({
+      text: copyForm.inputText,
+      template_key: copyForm.templateKey,
+    })
+    copyForm.outputText = String(result?.text || result?.result || '').trim()
+    toastStore.push('文案已生成', 'success')
+  } catch (error) {
+    toastStore.push(error.message || '文案生成失败', 'danger')
+  } finally {
+    creatingCopy.value = false
+  }
+}
+
+async function handleCopyOutput() {
+  if (!copyForm.outputText) {
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(copyForm.outputText)
+    toastStore.push('文案已复制', 'success')
+  } catch (_) {
+    toastStore.push('当前浏览器不支持自动复制，请手动选择复制', 'warn')
+  }
+}
+
+async function handleGenerateImage() {
+  const payload = buildImageCreationPayload({
+    prompt: imageForm.prompt,
+    uploadedImages: uploadedCreativeImages.value,
+  })
+  if (!hasImageCreationSignal(payload)) {
+    toastStore.push('请输入图片描述或上传参考图', 'warn')
+    return
+  }
+
+  const pointGuard = canConsumePointsForCreation('image', authStore.user)
+  if (!pointGuard.ok) {
+    if (pointGuard.reason === 'recharge') {
+      emitRechargeRequest('insufficient-points')
+      toastStore.push('当前积分不足，请先充值后再生成图片', 'warn', 3200)
+      return
+    }
+    toastStore.push('当前积分不足，充值功能暂未开启，请联系管理员', 'danger', 3200)
+    return
+  }
+
+  generatingImage.value = true
+  try {
+    const result = await api.generateImage(payload)
+    const imageUrl = String(result?.image_url || result?.url || result?.images?.[0] || '').trim()
+    if (!imageUrl) {
+      throw new Error('图片生成结果为空')
+    }
+    generatedImage.url = imageUrl
+    await authStore.fetchCurrentUser()
+    toastStore.push('图片已生成', 'success')
+  } catch (error) {
+    if (readInsufficientPoints(error)) {
+      emitRechargeRequest('insufficient-points')
+      toastStore.push('当前积分不足，请先充值后再生成图片', 'warn', 3200)
+      return
+    }
+    toastStore.push(error.message || '图片生成失败', 'danger')
+  } finally {
+    generatingImage.value = false
   }
 }
 
