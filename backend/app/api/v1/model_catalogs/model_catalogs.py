@@ -1,8 +1,17 @@
 from fastapi import APIRouter, Query
 
 from app.schemas.base import Fail, Success
-from app.schemas.model_catalog import ModelCatalogApplyIn, ModelCatalogRecommendIn, ModelCatalogSyncIn
+from app.schemas.model_catalog import (
+    ModelCatalogApplyIn,
+    ModelCatalogRecommendIn,
+    ModelCatalogSyncIn,
+    ModelProviderApplyIn,
+    ModelProviderIdIn,
+    ModelProviderUpsertIn,
+    ModelProviderVisibleIn,
+)
 from app.services.model_catalog import ModelCatalogError, model_catalog_service
+from app.services.model_provider import ModelProviderError, model_provider_service
 
 router = APIRouter()
 
@@ -60,3 +69,89 @@ async def apply_model(apply_in: ModelCatalogApplyIn):
     except ModelCatalogError as exc:
         return Fail(code=400, msg=str(exc))
     return Success(data=data, msg="Model applied")
+
+
+@router.get("/providers", summary="List model providers")
+async def list_model_providers():
+    data = await model_provider_service.list_providers()
+    return Success(data=data)
+
+
+@router.post("/provider/save", summary="Create or update model provider")
+async def save_model_provider(provider_in: ModelProviderUpsertIn):
+    try:
+        data = await model_provider_service.upsert_provider(
+            provider_id=provider_in.id,
+            name=provider_in.name,
+            protocol=provider_in.protocol,
+            base_url=provider_in.base_url,
+            api_key=provider_in.api_key,
+            is_enabled=provider_in.is_enabled,
+            priority=provider_in.priority,
+            notes=provider_in.notes,
+        )
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Provider saved")
+
+
+@router.post("/provider/delete", summary="Delete model provider")
+async def delete_model_provider(provider_in: ModelProviderIdIn):
+    try:
+        data = await model_provider_service.delete_provider(provider_in.provider_id)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Provider deleted")
+
+
+@router.post("/provider/sync", summary="Sync provider models")
+async def sync_provider_models(provider_in: ModelProviderIdIn):
+    try:
+        data = await model_provider_service.sync_provider_models(provider_id=provider_in.provider_id)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Provider models synced")
+
+
+@router.get("/provider/models", summary="List provider models")
+async def list_provider_models(
+    provider_id: int | None = Query(None, description="Provider ID"),
+    service_type: str | None = Query(None, description="Service type"),
+    visible_only: bool = Query(False, description="Only visible models"),
+):
+    data = await model_provider_service.list_provider_models(
+        provider_id=provider_id,
+        service_type=service_type,
+        visible_only=visible_only,
+    )
+    return Success(data=data)
+
+
+@router.post("/provider/visible", summary="Save visible provider models")
+async def save_visible_provider_models(visible_in: ModelProviderVisibleIn):
+    try:
+        data = await model_provider_service.save_visible_models(
+            provider_id=visible_in.provider_id,
+            model_ids=visible_in.model_ids,
+        )
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Visible models saved")
+
+
+@router.post("/provider/apply", summary="Apply provider model")
+async def apply_provider_model(apply_in: ModelProviderApplyIn):
+    try:
+        data = await model_provider_service.apply_provider_model(model_catalog_id=apply_in.model_catalog_id)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Provider model applied")
+
+
+@router.post("/provider/test", summary="Test provider model")
+async def test_provider_model(apply_in: ModelProviderApplyIn):
+    try:
+        data = await model_provider_service.test_provider_model(model_catalog_id=apply_in.model_catalog_id)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Provider model tested")

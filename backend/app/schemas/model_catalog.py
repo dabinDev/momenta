@@ -18,3 +18,26 @@ class ModelCatalogRecommendIn(ModelCatalogScopeBase):
 
 class ModelCatalogApplyIn(ModelCatalogScopeBase):
     model_id: str = Field(description="Model ID")
+
+
+class ModelProviderUpsertIn(BaseModel):
+    id: int | None = Field(default=None, description="Provider ID")
+    name: str = Field(description="Provider name")
+    protocol: str = Field(default="openai_compatible", description="Provider protocol")
+    base_url: str = Field(description="Provider base URL")
+    api_key: str = Field(default="", description="Provider API key")
+    is_enabled: bool = Field(default=True, description="Provider enabled")
+    priority: int = Field(default=10, description="Provider priority")
+    notes: str | None = Field(default=None, description="Notes")
+
+
+class ModelProviderIdIn(BaseModel):
+    provider_id: int = Field(description="Provider ID")
+
+
+class ModelProviderVisibleIn(ModelProviderIdIn):
+    model_ids: list[int] = Field(default_factory=list, description="Visible model catalog IDs")
+
+
+class ModelProviderApplyIn(BaseModel):
+    model_catalog_id: int = Field(description="Model catalog ID")

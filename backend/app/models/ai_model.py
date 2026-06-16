@@ -3,7 +3,24 @@ from tortoise import fields
 from .base import BaseModel, TimestampMixin
 
 
+class AIProvider(BaseModel, TimestampMixin):
+    name = fields.CharField(max_length=80, description="Provider name", index=True)
+    protocol = fields.CharField(max_length=40, default="openai_compatible", description="Provider protocol", index=True)
+    base_url = fields.CharField(max_length=255, description="Provider base URL", index=True)
+    api_key = fields.CharField(max_length=255, default="", description="Provider API key")
+    is_enabled = fields.BooleanField(default=True, description="Provider enabled", index=True)
+    priority = fields.IntField(default=10, description="Provider priority")
+    notes = fields.CharField(max_length=255, null=True, description="Provider notes")
+    last_sync_at = fields.DatetimeField(null=True, description="Last model sync time")
+    last_test_status = fields.CharField(max_length=20, default="", description="Last provider test status")
+    last_error = fields.TextField(null=True, description="Last provider error")
+
+    class Meta:
+        table = "ai_provider"
+
+
 class AIModelCatalog(BaseModel, TimestampMixin):
+    provider_id = fields.BigIntField(null=True, description="AI provider ID", index=True)
     service_type = fields.CharField(max_length=20, description="Service type", index=True)
     model_id = fields.CharField(max_length=120, description="Model ID", index=True)
     display_name = fields.CharField(max_length=120, null=True, description="Display name")
@@ -18,7 +35,11 @@ class AIModelCatalog(BaseModel, TimestampMixin):
     quality_level = fields.IntField(default=3, description="Quality score from 1 to 5")
     capability_score = fields.FloatField(default=0, description="Calculated capability score")
     is_active = fields.BooleanField(default=True, description="Catalog entry active", index=True)
+    is_visible = fields.BooleanField(default=True, description="Visible to admin selection", index=True)
     is_recommended = fields.BooleanField(default=False, description="Recommended entry", index=True)
+    test_status = fields.CharField(max_length=20, default="", description="Last test status", index=True)
+    test_message = fields.CharField(max_length=255, null=True, description="Last test message")
+    tested_at = fields.DatetimeField(null=True, description="Last model test time")
     tags = fields.JSONField(null=True, description="Tags")
     notes = fields.CharField(max_length=255, null=True, description="Notes")
     raw_payload = fields.JSONField(null=True, description="Raw model payload")

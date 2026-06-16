@@ -391,6 +391,45 @@ async def _ensure_sqlite_schema(connection):
         if column not in existing_video_task_columns
     )
 
+    ai_provider_tables = await connection.execute_query_dict(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_provider'"
+    )
+    if not ai_provider_tables:
+        statements.append(
+            """
+            CREATE TABLE "ai_provider" (
+              "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+              "name" VARCHAR(80) NOT NULL,
+              "protocol" VARCHAR(40) NOT NULL DEFAULT 'openai_compatible',
+              "base_url" VARCHAR(255) NOT NULL,
+              "api_key" VARCHAR(255) NOT NULL DEFAULT '',
+              "is_enabled" INTEGER NOT NULL DEFAULT 1,
+              "priority" INTEGER NOT NULL DEFAULT 10,
+              "notes" VARCHAR(255),
+              "last_sync_at" TIMESTAMP,
+              "last_test_status" VARCHAR(20) NOT NULL DEFAULT '',
+              "last_error" TEXT,
+              "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+
+    ai_model_columns = await connection.execute_query_dict("PRAGMA table_info('ai_model_catalog')")
+    existing_ai_model_columns = {str(item.get("name") or "").strip() for item in ai_model_columns}
+    ai_model_missing_columns = {
+        "provider_id": "BIGINT NULL",
+        "is_visible": "INTEGER NOT NULL DEFAULT 1",
+        "test_status": "VARCHAR(20) NOT NULL DEFAULT ''",
+        "test_message": "VARCHAR(255) NULL",
+        "tested_at": "TIMESTAMP NULL",
+    }
+    statements.extend(
+        f'ALTER TABLE "ai_model_catalog" ADD COLUMN "{column}" {definition};'
+        for column, definition in ai_model_missing_columns.items()
+        if column not in existing_ai_model_columns
+    )
+
     invite_code_tables = await connection.execute_query_dict(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='invite_code'"
     )
@@ -508,6 +547,11 @@ async def _ensure_sqlite_schema(connection):
             'CREATE INDEX IF NOT EXISTS "idx_recharge_order_status" ON "recharge_order" ("status");',
             'CREATE INDEX IF NOT EXISTS "idx_wechat_identity_openid" ON "wechat_identity" ("openid");',
             'CREATE INDEX IF NOT EXISTS "idx_wechat_identity_user_id" ON "wechat_identity" ("user_id");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_base_url" ON "ai_provider" ("base_url");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_is_enabled" ON "ai_provider" ("is_enabled");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_provider_id" ON "ai_model_catalog" ("provider_id");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_is_visible" ON "ai_model_catalog" ("is_visible");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_test_status" ON "ai_model_catalog" ("test_status");',
         ]
     )
 
@@ -600,6 +644,56 @@ async def _ensure_mysql_schema(connection):
     for column, definition in video_task_missing_columns.items():
         if column not in existing_video_task_columns:
             await connection.execute_script(f"ALTER TABLE `video_task` ADD COLUMN `{column}` {definition};")
+
+    ai_provider_tables = await connection.execute_query_dict(
+        f"""
+        SELECT TABLE_NAME AS name
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = '{current_db}' AND TABLE_NAME = 'ai_provider'
+        """
+    )
+    if not ai_provider_tables:
+        await connection.execute_script(
+            """
+            CREATE TABLE `ai_provider` (
+              `id` BIGINT NOT NULL AUTO_INCREMENT,
+              `name` VARCHAR(80) NOT NULL,
+              `protocol` VARCHAR(40) NOT NULL DEFAULT 'openai_compatible',
+              `base_url` VARCHAR(255) NOT NULL,
+              `api_key` VARCHAR(255) NOT NULL DEFAULT '',
+              `is_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+              `priority` INT NOT NULL DEFAULT 10,
+              `notes` VARCHAR(255) NULL,
+              `last_sync_at` DATETIME NULL,
+              `last_test_status` VARCHAR(20) NOT NULL DEFAULT '',
+              `last_error` TEXT NULL,
+              `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+              `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+              PRIMARY KEY (`id`),
+              KEY `idx_ai_provider_base_url` (`base_url`),
+              KEY `idx_ai_provider_is_enabled` (`is_enabled`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """
+        )
+
+    ai_model_columns = await connection.execute_query_dict(
+        f"""
+        SELECT COLUMN_NAME AS name
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = '{current_db}' AND TABLE_NAME = 'ai_model_catalog'
+        """
+    )
+    existing_ai_model_columns = {str(item.get("name") or "").strip() for item in ai_model_columns}
+    ai_model_missing_columns = {
+        "provider_id": "BIGINT NULL",
+        "is_visible": "TINYINT(1) NOT NULL DEFAULT 1",
+        "test_status": "VARCHAR(20) NOT NULL DEFAULT ''",
+        "test_message": "VARCHAR(255) NULL",
+        "tested_at": "DATETIME NULL",
+    }
+    for column, definition in ai_model_missing_columns.items():
+        if column not in existing_ai_model_columns:
+            await connection.execute_script(f"ALTER TABLE `ai_model_catalog` ADD COLUMN `{column}` {definition};")
 
     invite_code_tables = await connection.execute_query_dict(
         f"""

@@ -69,6 +69,14 @@ export default {
   syncModelCatalog: (data = {}) => request.post('/model_catalog/sync', data),
   recommendModelCatalog: (data = {}) => request.post('/model_catalog/recommend', data),
   applyModelCatalog: (data = {}) => request.post('/model_catalog/apply', data),
+  getModelProviders: () => request.get('/model_catalog/providers'),
+  saveModelProvider: (data = {}) => request.post('/model_catalog/provider/save', data),
+  deleteModelProvider: (data = {}) => request.post('/model_catalog/provider/delete', data),
+  syncModelProvider: (data = {}) => request.post('/model_catalog/provider/sync', data),
+  getProviderModels: (params = {}) => request.get('/model_catalog/provider/models', { params }),
+  saveProviderVisibleModels: (data = {}) => request.post('/model_catalog/provider/visible', data),
+  applyProviderModel: (data = {}) => request.post('/model_catalog/provider/apply', data),
+  testProviderModel: (data = {}) => request.post('/model_catalog/provider/test', data),
   // ai debug
   debugUploadImages: (data) =>
     request.post('/ai_debug/upload_images', data, {

@@ -1,9 +1,16 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import {
   NButton,
+  NCheckbox,
+  NCheckboxGroup,
   NEmpty,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
   NSelect,
+  NSwitch,
   NTabPane,
   NTag,
   NTabs,
@@ -14,285 +21,228 @@ import api from '@/api'
 
 defineOptions({ name: '模型管理' })
 
-const activeService = ref('video')
-const loadingGlobal = ref(false)
+const providers = ref([])
+const models = ref([])
 const globalConfig = ref(createGlobalConfig())
-const listLoading = reactive({
-  image: false,
-  video: false,
-  speech: false,
-  llm: false,
-})
-const syncLoading = reactive({
-  image: false,
-  video: false,
-  speech: false,
-  llm: false,
-})
-const recommendLoading = reactive({
-  image: false,
-  video: false,
-  speech: false,
-  llm: false,
-})
+const activeProviderId = ref(null)
+const activeService = ref('llm')
+const providerLoading = ref(false)
+const modelLoading = ref(false)
+const savingProvider = ref(false)
+const syncingProvider = ref(false)
+const savingVisible = ref(false)
 const applyLoading = ref('')
-const catalogByService = reactive({
-  image: [],
-  video: [],
-  speech: [],
-  llm: [],
-})
-const recommendedByService = reactive({
-  image: null,
-  video: null,
-  speech: null,
-  llm: null,
-})
-const prioritizeMap = reactive({
-  image: 'balanced',
-  video: 'balanced',
-  speech: 'fast',
-  llm: 'balanced',
-})
+const testLoading = ref('')
+const visibleModelIds = ref([])
+
+const providerForm = reactive(createProviderForm())
 
 const serviceMeta = {
-  image: {
-    label: '图片生成',
-    description: '保留当前配置逻辑，目录与推荐会按图片模型能力和成本排序。',
-    color: 'primary',
-    requireImageInput: false,
-  },
-  video: {
-    label: '视频生成',
-    description: '默认模型保持 veo_3_1-fast-components-4K，推荐只从当前后端已接通的图生视频模型中选择。',
-    color: 'warning',
-    requireImageInput: true,
-  },
-  speech: {
-    label: '音频解析',
-    description: '用于转写和音频解析，推荐仅覆盖当前已接通的 transcribe / whisper / audio-preview 兼容模型。',
-    color: 'info',
-    requireImageInput: false,
-  },
-  llm: {
-    label: '文字解析',
-    description: '用于纠错、润色和视频提示词生成，推荐会综合质量、速度与成本。',
-    color: 'success',
-    requireImageInput: false,
-  },
+  llm: { label: '文字模型', field: 'llm_model', type: 'success' },
+  image: { label: '图片模型', field: 'image_model', type: 'info' },
+  speech: { label: '语音模型', field: 'speech_model', type: 'warning' },
+  video: { label: '视频模型', field: 'video_model', type: 'error' },
 }
 
-const prioritizeOptions = [
-  { label: '综合最优', value: 'balanced' },
-  { label: '优先低价', value: 'cheap' },
-  { label: '优先速度', value: 'fast' },
-  { label: '优先质量', value: 'quality' },
+const protocolOptions = [
+  { label: 'OpenAI Compatible', value: 'openai_compatible' },
+  { label: 'New API / One API', value: 'new_api' },
+  { label: 'Sub2API Gateway', value: 'sub2api' },
 ]
 
-const summaryCards = computed(() => [
-  {
-    key: 'image',
-    label: serviceMeta.image.label,
-    value: globalConfig.value.image_model || '未应用',
-    type: serviceMeta.image.color,
-  },
-  {
-    key: 'video',
-    label: serviceMeta.video.label,
-    value: globalConfig.value.video_model || '未应用',
-    type: serviceMeta.video.color,
-  },
-  {
-    key: 'speech',
-    label: serviceMeta.speech.label,
-    value: globalConfig.value.speech_model || '未应用',
-    type: serviceMeta.speech.color,
-  },
-  {
-    key: 'llm',
-    label: serviceMeta.llm.label,
-    value: globalConfig.value.llm_model || '未应用',
-    type: serviceMeta.llm.color,
-  },
-])
+const providerOptions = computed(() =>
+  providers.value.map(item => ({
+    label: `${item.name} · ${item.base_url}`,
+    value: item.id,
+  }))
+)
 
-const currentRecommended = computed(() => recommendedByService[activeService.value] || null)
-const currentMeta = computed(() => serviceMeta[activeService.value])
+const activeProvider = computed(() =>
+  providers.value.find(item => item.id === activeProviderId.value) || null
+)
 
-watch(activeService, async (service) => {
-  if (!catalogByService[service].length) {
-    await loadCatalog(service)
+const groupedModels = computed(() => {
+  const groups = { llm: [], image: [], speech: [], video: [] }
+  for (const item of models.value) {
+    const key = groups[item.service_type] ? item.service_type : 'llm'
+    groups[key].push(item)
   }
+  return groups
 })
 
+const visibleModels = computed(() =>
+  models.value.filter(item => item.is_visible)
+)
+
+const activeModels = computed(() =>
+  visibleModels.value.filter(item => item.service_type === activeService.value)
+)
+
+const summaryCards = computed(() =>
+  Object.entries(serviceMeta).map(([key, meta]) => ({
+    key,
+    label: meta.label,
+    value: globalConfig.value[meta.field] || '未设置',
+    type: meta.type,
+  }))
+)
+
 onMounted(async () => {
-  await loadGlobalConfig()
-  await loadCatalog(activeService.value)
+  await Promise.all([loadGlobalConfig(), loadProviders()])
 })
 
 async function loadGlobalConfig() {
-  loadingGlobal.value = true
-  try {
-    const res = await api.getGlobalAppConfig()
-    globalConfig.value = { ...createGlobalConfig(), ...(res.data || {}) }
-  } finally {
-    loadingGlobal.value = false
-  }
+  const res = await api.getGlobalAppConfig()
+  globalConfig.value = { ...createGlobalConfig(), ...(res.data || {}) }
 }
 
-async function loadCatalog(service, { syncFirst = false } = {}) {
-  if (!service) return
-  if (syncFirst) {
-    syncLoading[service] = true
-    try {
-      await api.syncModelCatalog({
-        scope: 'global',
-        service_type: service,
-      })
-      window.$message?.success(`${serviceMeta[service].label}模型目录已同步`)
-    } finally {
-      syncLoading[service] = false
-    }
-  }
-
-  listLoading[service] = true
+async function loadProviders() {
+  providerLoading.value = true
   try {
-    const res = await api.getModelCatalogList({
-      scope: 'global',
-      service_type: service,
-    })
-    catalogByService[service] = Array.isArray(res.data) ? res.data : []
-    recommendedByService[service] = catalogByService[service].find(item => item.is_recommended) || null
-  } finally {
-    listLoading[service] = false
-  }
-}
-
-async function handleRecommend(service) {
-  recommendLoading[service] = true
-  try {
-    const res = await api.recommendModelCatalog({
-      scope: 'global',
-      service_type: service,
-      prioritize: prioritizeMap[service],
-      need_image_input: serviceMeta[service].requireImageInput,
-    })
-    recommendedByService[service] = res.data?.recommended || null
-    catalogByService[service] = Array.isArray(res.data?.items) ? res.data.items : catalogByService[service]
-    if (recommendedByService[service]?.model_id) {
-      window.$message?.success(`已推荐 ${recommendedByService[service].model_id}`)
+    const res = await api.getModelProviders()
+    providers.value = Array.isArray(res.data) ? res.data : []
+    if (!activeProviderId.value && providers.value.length) {
+      selectProvider(providers.value[0])
+    } else if (activeProviderId.value) {
+      const next = providers.value.find(item => item.id === activeProviderId.value)
+      if (next) fillProviderForm(next)
     }
   } finally {
-    recommendLoading[service] = false
+    providerLoading.value = false
   }
 }
 
-async function handleApply(service, modelId) {
-  if (!modelId) return
-  applyLoading.value = `${service}:${modelId}`
+async function loadProviderModels() {
+  if (!activeProviderId.value) {
+    models.value = []
+    visibleModelIds.value = []
+    return
+  }
+  modelLoading.value = true
   try {
-    await api.applyModelCatalog({
-      scope: 'global',
-      service_type: service,
-      model_id: modelId,
+    const res = await api.getProviderModels({ provider_id: activeProviderId.value })
+    models.value = Array.isArray(res.data) ? res.data : []
+    visibleModelIds.value = models.value.filter(item => item.is_visible).map(item => item.id)
+  } finally {
+    modelLoading.value = false
+  }
+}
+
+function selectProvider(item) {
+  activeProviderId.value = item?.id || null
+  fillProviderForm(item)
+  loadProviderModels()
+}
+
+function fillProviderForm(item) {
+  Object.assign(providerForm, createProviderForm(), item || {})
+  providerForm.api_key = item?.api_key && !String(item.api_key).includes('...') ? item.api_key : ''
+}
+
+function startCreateProvider() {
+  activeProviderId.value = null
+  models.value = []
+  visibleModelIds.value = []
+  Object.assign(providerForm, createProviderForm())
+}
+
+async function saveProvider() {
+  savingProvider.value = true
+  try {
+    const res = await api.saveModelProvider({ ...providerForm, id: activeProviderId.value })
+    window.$message?.success('供应商已保存')
+    activeProviderId.value = res.data?.id || activeProviderId.value
+    await loadProviders()
+    await loadProviderModels()
+  } finally {
+    savingProvider.value = false
+  }
+}
+
+async function syncProvider() {
+  if (!activeProviderId.value) return
+  syncingProvider.value = true
+  try {
+    await api.syncModelProvider({ provider_id: activeProviderId.value })
+    window.$message?.success('模型目录已同步')
+    await Promise.all([loadProviders(), loadProviderModels()])
+  } finally {
+    syncingProvider.value = false
+  }
+}
+
+async function saveVisibleModels() {
+  if (!activeProviderId.value) return
+  savingVisible.value = true
+  try {
+    await api.saveProviderVisibleModels({
+      provider_id: activeProviderId.value,
+      model_ids: visibleModelIds.value,
     })
-    window.$message?.success(`${serviceMeta[service].label}模型已应用`)
-    await loadGlobalConfig()
-    await loadCatalog(service)
+    window.$message?.success('可选模型已保存')
+    await loadProviderModels()
+  } finally {
+    savingVisible.value = false
+  }
+}
+
+function selectAllCurrentService() {
+  const ids = groupedModels.value[activeService.value].map(item => item.id)
+  visibleModelIds.value = Array.from(new Set([...visibleModelIds.value, ...ids]))
+}
+
+function clearCurrentService() {
+  const ids = new Set(groupedModels.value[activeService.value].map(item => item.id))
+  visibleModelIds.value = visibleModelIds.value.filter(id => !ids.has(id))
+}
+
+async function applyModel(model) {
+  applyLoading.value = String(model.id)
+  try {
+    await api.applyProviderModel({ model_catalog_id: model.id })
+    window.$message?.success(`${serviceMeta[model.service_type].label}已切换为 ${model.model_id}`)
+    await Promise.all([loadGlobalConfig(), loadProviderModels()])
   } finally {
     applyLoading.value = ''
   }
 }
 
+async function testModel(model) {
+  testLoading.value = String(model.id)
+  try {
+    await api.testProviderModel({ model_catalog_id: model.id })
+    window.$message?.success('测试完成')
+    await loadProviderModels()
+  } finally {
+    testLoading.value = ''
+  }
+}
+
+function createProviderForm() {
+  return {
+    name: '',
+    protocol: 'openai_compatible',
+    base_url: '',
+    api_key: '',
+    is_enabled: true,
+    priority: 10,
+    notes: '',
+  }
+}
+
 function createGlobalConfig() {
   return {
-    image_model: '',
-    video_model: '',
-    speech_model: '',
     llm_model: '',
+    image_model: '',
+    speech_model: '',
+    video_model: '',
   }
 }
 
-function currentModel(service) {
-  const fieldMap = {
-    image: 'image_model',
-    video: 'video_model',
-    speech: 'speech_model',
-    llm: 'llm_model',
-  }
-  return globalConfig.value[fieldMap[service]] || ''
-}
-
-function formatSource(item) {
-  const sourceMap = {
-    remote: '平台同步',
-    curated: '系统推荐',
-    current_config: '当前配置',
-  }
-  return sourceMap[item?.source_kind] || item?.source_kind || '模型目录'
-}
-
-function formatPrice(item) {
-  const effectivePrice = Number(item?.effective_price)
-  if (Number.isFinite(effectivePrice) && effectivePrice > 0) {
-    const digits = effectivePrice >= 1 ? 4 : 6
-    return `实价 $${effectivePrice.toFixed(digits)} / 次`
-  }
-
-  const modelRatio = Number(item?.price_ratio)
-  const completionRatio = Number(item?.completion_price_ratio)
-  const groupRatio = Number(item?.group_ratio)
-  const ratioParts = []
-  if (Number.isFinite(modelRatio) && modelRatio > 0) {
-    ratioParts.push(`倍率 ${modelRatio.toFixed(2)}`)
-  }
-  if (Number.isFinite(completionRatio) && completionRatio > 0) {
-    ratioParts.push(`补全 ${completionRatio.toFixed(2)}`)
-  }
-  if (Number.isFinite(groupRatio) && groupRatio > 0) {
-    ratioParts.push(`分组 ${groupRatio.toFixed(2)}`)
-  }
-  if (ratioParts.length) {
-    return ratioParts.join(' / ')
-  }
-
-  if (isHubObservedPricePending(item)) {
-    return '待实测'
-  }
-
-  return `价格等级 ${item?.price_level ?? '--'}`
-}
-
-function formatPriceHint(item) {
-  if (item?.price_note) {
-    return item.price_note
-  }
-  if (item?.price_source === '99hub_log') {
-    return '价格来自 99hub 最近 30 天账单'
-  }
-  if (isHubObservedPricePending(item)) {
-    return '当前 token 暂无该模型成功账单，暂不能按真实扣费排序'
-  }
-  return ''
-}
-
-function isHubObservedPricePending(item) {
-  const baseUrl = String(item?.source_base_url || '').toLowerCase()
-  if (!baseUrl) return false
-  const isHub = ['api.99hub.top', 'api3.wlai.vip', 'api.apiplus.org', 'zhongzhuan.chat'].some(host => baseUrl.includes(host))
-  if (!isHub) return false
-  if (String(item?.service_type || '') !== 'video') return false
-
-  const effectivePrice = Number(item?.effective_price)
-  const modelRatio = Number(item?.price_ratio)
-  const completionRatio = Number(item?.completion_price_ratio)
-  const groupRatio = Number(item?.group_ratio)
-  return !(
-    (Number.isFinite(effectivePrice) && effectivePrice > 0) ||
-    (Number.isFinite(modelRatio) && modelRatio > 0) ||
-    (Number.isFinite(completionRatio) && completionRatio > 0) ||
-    (Number.isFinite(groupRatio) && groupRatio > 0)
-  )
+function testTagType(status) {
+  if (status === 'success') return 'success'
+  if (status === 'failed') return 'error'
+  return 'default'
 }
 </script>
 
@@ -300,115 +250,127 @@ function isHubObservedPricePending(item) {
   <CommonPage show-footer>
     <template #header>
       <div class="model-header">
-        <div class="model-header__copy">
-          <p class="model-header__eyebrow">模型管理</p>
-          <h2>全局模型目录、推荐与应用</h2>
-          <p>管理员在这里查看四类能力的全部模型，系统会按价格、速度、能力与适配度给出推荐，但也支持手动指定全局模型。</p>
+        <div>
+          <p class="eyebrow">AI Provider Console</p>
+          <h2>供应商接入与模型切换</h2>
+          <p>管理员配置 Base URL 与密钥，批量同步模型后勾选对用户可见的能力，再为文字、图片、语音、视频分别启用当前模型。</p>
         </div>
-        <div class="model-header__actions">
-          <NButton quaternary :loading="loadingGlobal" @click="loadGlobalConfig">刷新全局配置</NButton>
-          <NButton type="primary" @click="loadCatalog(activeService, { syncFirst: true })">同步当前目录</NButton>
+        <div class="header-actions">
+          <NButton quaternary :loading="providerLoading" @click="loadProviders">刷新供应商</NButton>
+          <NButton type="primary" @click="startCreateProvider">新增供应商</NButton>
         </div>
       </div>
     </template>
 
     <div class="model-page">
-      <section class="model-summary">
-        <article v-for="item in summaryCards" :key="item.key" class="model-summary__card">
+      <section class="summary-grid">
+        <article v-for="item in summaryCards" :key="item.key" class="summary-card">
           <span>{{ item.label }}</span>
           <strong>{{ item.value }}</strong>
-          <NTag :type="item.type" :round="false">当前全局模型</NTag>
+          <NTag :type="item.type" :round="false">当前生效</NTag>
         </article>
       </section>
 
-      <section class="model-workspace">
-        <div class="model-workspace__head">
-          <div>
-            <p class="model-workspace__eyebrow">能力分类</p>
-            <h3>按能力单独管理模型</h3>
-            <p>{{ currentMeta.description }}</p>
-          </div>
-          <div class="model-workspace__controls">
+      <section class="workspace">
+        <div class="provider-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Provider</p>
+              <h3>手动配置供应商</h3>
+            </div>
             <NSelect
-              v-model:value="prioritizeMap[activeService]"
-              :options="prioritizeOptions"
-              style="width: 160px"
+              v-model:value="activeProviderId"
+              :options="providerOptions"
+              clearable
+              placeholder="选择已保存供应商"
+              @update:value="value => selectProvider(providers.find(item => item.id === value))"
             />
-            <NButton quaternary type="warning" :loading="recommendLoading[activeService]" @click="handleRecommend(activeService)">
-              智能推荐
-            </NButton>
+          </div>
+
+          <NForm class="provider-form" :model="providerForm" label-placement="top">
+            <NFormItem label="供应商名称">
+              <NInput v-model:value="providerForm.name" placeholder="OpenAI / New API / 99hub" />
+            </NFormItem>
+            <NFormItem label="协议类型">
+              <NSelect v-model:value="providerForm.protocol" :options="protocolOptions" />
+            </NFormItem>
+            <NFormItem label="Base URL">
+              <NInput v-model:value="providerForm.base_url" placeholder="https://api.example.com" />
+            </NFormItem>
+            <NFormItem label="API Key">
+              <NInput v-model:value="providerForm.api_key" type="password" show-password-on="mousedown" placeholder="编辑时留空将保留原密钥" />
+            </NFormItem>
+            <div class="form-row">
+              <NFormItem label="启用">
+                <NSwitch v-model:value="providerForm.is_enabled" />
+              </NFormItem>
+              <NFormItem label="优先级">
+                <NInputNumber v-model:value="providerForm.priority" :min="1" :max="999" />
+              </NFormItem>
+            </div>
+            <NFormItem label="备注">
+              <NInput v-model:value="providerForm.notes" type="textarea" placeholder="可记录用途、额度、负责人" />
+            </NFormItem>
+          </NForm>
+
+          <div class="panel-actions">
+            <NButton type="primary" :loading="savingProvider" @click="saveProvider">保存配置</NButton>
+            <NButton :disabled="!activeProviderId" :loading="syncingProvider" @click="syncProvider">批量获取模型</NButton>
+          </div>
+
+          <div v-if="activeProvider" class="provider-meta">
+            <NTag :type="activeProvider.is_enabled ? 'success' : 'default'" :round="false">
+              {{ activeProvider.is_enabled ? '已启用' : '已停用' }}
+            </NTag>
+            <NTag :round="false">模型 {{ activeProvider.model_count || 0 }}</NTag>
+            <NTag :round="false">可见 {{ activeProvider.visible_model_count || 0 }}</NTag>
+            <NTag v-if="activeProvider.last_sync_at" :round="false">同步 {{ activeProvider.last_sync_at }}</NTag>
           </div>
         </div>
 
-        <NTabs v-model:value="activeService" type="segment" animated>
-          <NTabPane v-for="(item, key) in serviceMeta" :key="key" :name="key" :tab="item.label">
-            <div class="model-panels">
-              <section class="model-panel">
-                <p class="model-panel__eyebrow">当前应用</p>
-                <h4>{{ currentModel(key) || '暂未应用' }}</h4>
-                <p>当前所有普通用户、新生成任务以及后台 AI 调试台，都会默认走这一条模型链路。</p>
-              </section>
-
-              <section class="model-panel model-panel--highlight">
-                <p class="model-panel__eyebrow">智能推荐</p>
-                <template v-if="recommendedByService[key]">
-                  <h4>{{ recommendedByService[key].model_id }}</h4>
-                  <p>{{ recommendedByService[key].notes || formatSource(recommendedByService[key]) }}</p>
-                  <small>
-                    推荐分 {{ recommendedByService[key].recommendation_score || recommendedByService[key].capability_score || '--' }}
-                    / {{ formatPrice(recommendedByService[key]) }}
-                    / 速度 {{ recommendedByService[key].speed_level }}
-                    / 质量 {{ recommendedByService[key].quality_level }}
-                  </small>
-                  <small v-if="formatPriceHint(recommendedByService[key])">{{ formatPriceHint(recommendedByService[key]) }}</small>
-                  <NButton type="primary" @click="handleApply(key, recommendedByService[key].model_id)">应用推荐模型</NButton>
-                </template>
-                <NEmpty v-else description="先点击智能推荐，系统会按当前已接通能力、模型能力和成本给出推荐" />
-              </section>
+        <div class="models-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Visibility</p>
+              <h3>勾选用户可选模型</h3>
             </div>
-
-            <div class="model-toolbar">
-              <NButton quaternary type="primary" :loading="syncLoading[key]" @click="loadCatalog(key, { syncFirst: true })">同步模型目录</NButton>
-              <NButton quaternary @click="loadCatalog(key)">刷新列表</NButton>
+            <div class="panel-actions">
+              <NButton quaternary @click="selectAllCurrentService">全选当前能力</NButton>
+              <NButton quaternary @click="clearCurrentService">清空当前能力</NButton>
+              <NButton type="primary" :loading="savingVisible" @click="saveVisibleModels">保存勾选</NButton>
             </div>
+          </div>
 
-            <div v-if="catalogByService[key].length" class="model-list">
-              <article v-for="model in catalogByService[key]" :key="`${key}-${model.model_id}`" class="model-card">
-                <div class="model-card__copy">
-                  <div class="model-card__top">
-                    <strong>{{ model.model_id }}</strong>
-                    <div class="model-card__tags">
-                      <NTag v-if="model.is_current" type="primary" :round="false">当前生效</NTag>
-                      <NTag v-if="model.is_recommended" type="warning" :round="false">推荐靠前</NTag>
-                      <NTag :round="false">{{ formatSource(model) }}</NTag>
+          <NTabs v-model:value="activeService" type="segment" animated>
+            <NTabPane v-for="(meta, key) in serviceMeta" :key="key" :name="key" :tab="meta.label">
+              <NCheckboxGroup v-model:value="visibleModelIds">
+                <div v-if="groupedModels[key].length" class="model-list">
+                  <article v-for="model in groupedModels[key]" :key="model.id" class="model-card">
+                    <div class="model-main">
+                      <NCheckbox :value="model.id" />
+                      <div>
+                        <strong>{{ model.model_id }}</strong>
+                        <p>{{ model.provider_name || activeProvider?.name || '供应商' }} · {{ model.owned_by || model.source_kind }}</p>
+                        <div class="tag-row">
+                          <NTag v-if="model.is_visible" type="success" :round="false">可选</NTag>
+                          <NTag v-if="globalConfig[meta.field] === model.model_id" type="primary" :round="false">当前生效</NTag>
+                          <NTag :type="testTagType(model.test_status)" :round="false">{{ model.test_status || '未测试' }}</NTag>
+                          <NTag v-if="model.supports_image_input" :round="false">图生视频</NTag>
+                        </div>
+                        <small v-if="model.test_message">{{ model.test_message }}</small>
+                      </div>
                     </div>
-                  </div>
-                  <span>{{ model.notes || '模型目录项' }}</span>
-                  <small>{{ formatPrice(model) }} / 速度 {{ model.speed_level }} / 质量 {{ model.quality_level }}</small>
-                  <small v-if="formatPriceHint(model)">{{ formatPriceHint(model) }}</small>
+                    <div class="model-actions">
+                      <NButton size="small" :loading="testLoading === String(model.id)" @click="testModel(model)">测试</NButton>
+                      <NButton size="small" type="primary" :loading="applyLoading === String(model.id)" @click="applyModel(model)">设为当前</NButton>
+                    </div>
+                  </article>
                 </div>
-                <div class="model-card__meta">
-                  <div class="model-card__chips">
-                    <NTag v-if="key === 'video'" :type="model.supports_image_input ? 'success' : 'default'" :round="false">
-                      {{ model.supports_image_input ? '支持图生视频' : '纯文本视频' }}
-                    </NTag>
-                    <NTag v-if="Array.isArray(model.tags) && model.tags.length" :round="false">
-                      {{ model.tags.slice(0, 2).join(' / ') }}
-                    </NTag>
-                  </div>
-                  <NButton
-                    type="primary"
-                    :loading="applyLoading === `${key}:${model.model_id}`"
-                    @click="handleApply(key, model.model_id)"
-                  >
-                    应用为全局模型
-                  </NButton>
-                </div>
-              </article>
-            </div>
-            <NEmpty v-else :description="listLoading[key] ? '正在加载模型目录' : '暂无模型目录，先点击同步模型目录'" />
-          </NTabPane>
-        </NTabs>
+                <NEmpty v-else :description="modelLoading ? '正在加载模型' : '暂无模型，先保存供应商并批量获取模型'" />
+              </NCheckboxGroup>
+            </NTabPane>
+          </NTabs>
+        </div>
       </section>
     </div>
   </CommonPage>
@@ -416,164 +378,161 @@ function isHubObservedPricePending(item) {
 
 <style scoped>
 .model-header,
-.model-header__actions,
-.model-workspace__head,
-.model-workspace__controls,
-.model-toolbar,
-.model-card__top,
-.model-card__meta,
-.model-card__tags,
-.model-card__chips {
+.header-actions,
+.panel-head,
+.panel-actions,
+.form-row,
+.provider-meta,
+.tag-row,
+.model-main,
+.model-actions {
   display: flex;
   gap: 12px;
 }
 
 .model-header,
-.model-workspace__head,
-.model-card__top,
-.model-card__meta {
+.panel-head {
+  align-items: flex-end;
   justify-content: space-between;
 }
 
-.model-header,
-.model-workspace__head {
-  align-items: flex-end;
-}
-
-.model-header {
-  width: 100%;
-}
-
-.model-header__copy {
-  max-width: 760px;
-}
-
-.model-header__eyebrow,
-.model-workspace__eyebrow,
-.model-panel__eyebrow {
-  margin: 0 0 8px;
-  color: var(--brand-primary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .model-header h2,
-.model-workspace h3,
-.model-panel h4 {
+.panel-head h3 {
   margin: 0;
   color: var(--app-text);
 }
 
-.model-header p:last-child,
-.model-workspace__head p:last-child,
-.model-panel p:last-child {
-  margin: 10px 0 0;
+.model-header p:last-child {
+  max-width: 880px;
+  margin: 8px 0 0;
   color: var(--app-muted);
   line-height: 1.7;
 }
 
-.model-page,
-.model-summary,
-.model-panels,
-.model-list {
-  display: grid;
-  gap: 18px;
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-.model-summary {
+.model-page,
+.summary-grid,
+.workspace,
+.provider-form,
+.model-list {
+  display: grid;
+  gap: 16px;
+}
+
+.summary-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.model-summary__card,
-.model-workspace,
-.model-panel,
+.summary-card,
+.provider-panel,
+.models-panel,
 .model-card {
   border: 1px solid var(--shell-border);
-  border-radius: 20px;
-  background: rgba(247, 252, 255, 0.72);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
   box-shadow: var(--soft-shadow);
-  backdrop-filter: blur(18px);
 }
 
-.model-summary__card,
-.model-panel,
-.model-card {
-  padding: 18px;
-}
-
-.model-summary__card,
-.model-panel,
-.model-card__copy {
+.summary-card {
   display: grid;
   gap: 8px;
+  padding: 16px;
 }
 
-.model-summary__card span,
-.model-panel small,
-.model-card span,
+.summary-card span,
+.model-card p,
 .model-card small {
   color: var(--app-muted);
 }
 
-.model-summary__card strong,
-.model-panel h4,
+.summary-card strong,
 .model-card strong {
   color: var(--app-text);
 }
 
-.model-workspace {
-  padding: 22px;
+.workspace {
+  grid-template-columns: minmax(360px, 0.8fr) minmax(520px, 1.2fr);
+  align-items: start;
 }
 
-.model-panels {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 18px;
+.provider-panel,
+.models-panel {
+  padding: 18px;
 }
 
-.model-panel--highlight {
-  background: linear-gradient(135deg, rgba(57, 215, 242, 0.16), rgba(247, 252, 255, 0.78));
+.provider-form {
+  margin-top: 16px;
 }
 
-.model-toolbar {
-  justify-content: flex-end;
-  margin-bottom: 18px;
+.form-row {
+  align-items: center;
+}
+
+.provider-meta,
+.tag-row {
+  flex-wrap: wrap;
+}
+
+.provider-meta {
+  margin-top: 14px;
+}
+
+.models-panel {
+  min-width: 0;
 }
 
 .model-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
 }
 
-.model-card__meta,
-.model-card__tags,
-.model-card__chips {
-  flex-wrap: wrap;
+.model-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+}
+
+.model-main {
+  min-width: 0;
   align-items: flex-start;
 }
 
+.model-main p {
+  margin: 4px 0 8px;
+}
+
+.model-main small {
+  display: block;
+  margin-top: 8px;
+}
+
+.model-actions {
+  flex-shrink: 0;
+}
+
 @media (max-width: 1200px) {
-  .model-summary,
-  .model-panels,
-  .model-list {
+  .summary-grid,
+  .workspace {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 768px) {
   .model-header,
-  .model-workspace__head,
-  .model-toolbar,
-  .model-card__top,
-  .model-card__meta {
+  .header-actions,
+  .panel-head,
+  .panel-actions,
+  .model-card {
     flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .model-header__actions,
-  .model-workspace__controls {
-    width: 100%;
-    flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>
