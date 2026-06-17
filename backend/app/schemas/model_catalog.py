@@ -41,3 +41,17 @@ class ModelProviderVisibleIn(ModelProviderIdIn):
 
 class ModelProviderApplyIn(BaseModel):
     model_catalog_id: int = Field(description="Model catalog ID")
+
+
+class ModelProviderDiscoveredIdsIn(ModelProviderIdIn):
+    discovered_model_ids: list[int] = Field(default_factory=list, description="Discovered model IDs")
+
+
+class ModelProviderDiscoveredNameIn(ModelProviderDiscoveredIdsIn):
+    prefix: str = Field(default="", description="Display name prefix")
+    suffix: str = Field(default="", description="Display name suffix")
+    display_names: dict[int, str] = Field(default_factory=dict, description="Per-row display names")
+
+
+class ModelProviderPoolIdsIn(BaseModel):
+    model_catalog_ids: list[int] = Field(default_factory=list, description="Model catalog IDs")

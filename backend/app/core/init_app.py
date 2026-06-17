@@ -415,6 +415,35 @@ async def _ensure_sqlite_schema(connection):
             """
         )
 
+    ai_discovered_tables = await connection.execute_query_dict(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_provider_discovered_model'"
+    )
+    if not ai_discovered_tables:
+        statements.append(
+            """
+            CREATE TABLE "ai_provider_discovered_model" (
+              "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+              "provider_id" BIGINT NOT NULL,
+              "remote_model_id" VARCHAR(160) NOT NULL,
+              "service_type" VARCHAR(20) NOT NULL DEFAULT 'llm',
+              "owned_by" VARCHAR(120),
+              "suggested_display_name" VARCHAR(180),
+              "admin_display_name" VARCHAR(180),
+              "test_status" VARCHAR(20) NOT NULL DEFAULT '',
+              "test_message" VARCHAR(255),
+              "test_response" TEXT,
+              "tested_at" TIMESTAMP,
+              "is_selected" INTEGER NOT NULL DEFAULT 0,
+              "is_added_to_pool" INTEGER NOT NULL DEFAULT 0,
+              "model_catalog_id" BIGINT,
+              "raw_payload" JSON,
+              "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              UNIQUE ("provider_id", "remote_model_id", "service_type")
+            );
+            """
+        )
+
     ai_model_columns = await connection.execute_query_dict("PRAGMA table_info('ai_model_catalog')")
     existing_ai_model_columns = {str(item.get("name") or "").strip() for item in ai_model_columns}
     ai_model_missing_columns = {
@@ -552,6 +581,10 @@ async def _ensure_sqlite_schema(connection):
             'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_provider_id" ON "ai_model_catalog" ("provider_id");',
             'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_is_visible" ON "ai_model_catalog" ("is_visible");',
             'CREATE INDEX IF NOT EXISTS "idx_ai_model_catalog_test_status" ON "ai_model_catalog" ("test_status");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_discovered_provider_id" ON "ai_provider_discovered_model" ("provider_id");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_discovered_service_type" ON "ai_provider_discovered_model" ("service_type");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_discovered_test_status" ON "ai_provider_discovered_model" ("test_status");',
+            'CREATE INDEX IF NOT EXISTS "idx_ai_provider_discovered_pool" ON "ai_provider_discovered_model" ("is_added_to_pool");',
         ]
     )
 
@@ -672,6 +705,44 @@ async def _ensure_mysql_schema(connection):
               PRIMARY KEY (`id`),
               KEY `idx_ai_provider_base_url` (`base_url`),
               KEY `idx_ai_provider_is_enabled` (`is_enabled`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """
+        )
+
+    ai_discovered_tables = await connection.execute_query_dict(
+        f"""
+        SELECT TABLE_NAME AS name
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = '{current_db}' AND TABLE_NAME = 'ai_provider_discovered_model'
+        """
+    )
+    if not ai_discovered_tables:
+        await connection.execute_script(
+            """
+            CREATE TABLE `ai_provider_discovered_model` (
+              `id` BIGINT NOT NULL AUTO_INCREMENT,
+              `provider_id` BIGINT NOT NULL,
+              `remote_model_id` VARCHAR(160) NOT NULL,
+              `service_type` VARCHAR(20) NOT NULL DEFAULT 'llm',
+              `owned_by` VARCHAR(120) NULL,
+              `suggested_display_name` VARCHAR(180) NULL,
+              `admin_display_name` VARCHAR(180) NULL,
+              `test_status` VARCHAR(20) NOT NULL DEFAULT '',
+              `test_message` VARCHAR(255) NULL,
+              `test_response` TEXT NULL,
+              `tested_at` DATETIME NULL,
+              `is_selected` TINYINT(1) NOT NULL DEFAULT 0,
+              `is_added_to_pool` TINYINT(1) NOT NULL DEFAULT 0,
+              `model_catalog_id` BIGINT NULL,
+              `raw_payload` JSON NULL,
+              `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+              `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uid_ai_provider_discovered_model` (`provider_id`, `remote_model_id`, `service_type`),
+              KEY `idx_ai_provider_discovered_provider_id` (`provider_id`),
+              KEY `idx_ai_provider_discovered_service_type` (`service_type`),
+              KEY `idx_ai_provider_discovered_test_status` (`test_status`),
+              KEY `idx_ai_provider_discovered_pool` (`is_added_to_pool`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """
         )

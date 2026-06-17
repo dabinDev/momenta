@@ -19,6 +19,27 @@ class AIProvider(BaseModel, TimestampMixin):
         table = "ai_provider"
 
 
+class AIProviderDiscoveredModel(BaseModel, TimestampMixin):
+    provider_id = fields.BigIntField(description="AI provider ID", index=True)
+    remote_model_id = fields.CharField(max_length=160, description="Provider model ID", index=True)
+    service_type = fields.CharField(max_length=20, default="llm", description="Service type", index=True)
+    owned_by = fields.CharField(max_length=120, null=True, description="Provider owner")
+    suggested_display_name = fields.CharField(max_length=180, null=True, description="Suggested display name")
+    admin_display_name = fields.CharField(max_length=180, null=True, description="Admin display name")
+    test_status = fields.CharField(max_length=20, default="", description="Last test status", index=True)
+    test_message = fields.CharField(max_length=255, null=True, description="Last test message")
+    test_response = fields.TextField(null=True, description="Truncated provider test response")
+    tested_at = fields.DatetimeField(null=True, description="Last test time")
+    is_selected = fields.BooleanField(default=False, description="Admin selected", index=True)
+    is_added_to_pool = fields.BooleanField(default=False, description="Added to official pool", index=True)
+    model_catalog_id = fields.BigIntField(null=True, description="Linked model catalog ID", index=True)
+    raw_payload = fields.JSONField(null=True, description="Raw provider payload")
+
+    class Meta:
+        table = "ai_provider_discovered_model"
+        unique_together = (("provider_id", "remote_model_id", "service_type"),)
+
+
 class AIModelCatalog(BaseModel, TimestampMixin):
     provider_id = fields.BigIntField(null=True, description="AI provider ID", index=True)
     service_type = fields.CharField(max_length=20, description="Service type", index=True)

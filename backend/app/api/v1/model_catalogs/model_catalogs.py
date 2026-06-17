@@ -6,7 +6,10 @@ from app.schemas.model_catalog import (
     ModelCatalogRecommendIn,
     ModelCatalogSyncIn,
     ModelProviderApplyIn,
+    ModelProviderDiscoveredIdsIn,
+    ModelProviderDiscoveredNameIn,
     ModelProviderIdIn,
+    ModelProviderPoolIdsIn,
     ModelProviderUpsertIn,
     ModelProviderVisibleIn,
 )
@@ -107,10 +110,65 @@ async def delete_model_provider(provider_in: ModelProviderIdIn):
 @router.post("/provider/sync", summary="Sync provider models")
 async def sync_provider_models(provider_in: ModelProviderIdIn):
     try:
-        data = await model_provider_service.sync_provider_models(provider_id=provider_in.provider_id)
+        data = await model_provider_service.fetch_provider_models(provider_id=provider_in.provider_id)
     except ModelProviderError as exc:
         return Fail(code=400, msg=str(exc))
-    return Success(data=data, msg="Provider models synced")
+    return Success(data=data, msg="Provider models fetched")
+
+
+@router.get("/provider/discovered", summary="List discovered provider models")
+async def list_discovered_provider_models(
+    provider_id: int | None = Query(None, description="Provider ID"),
+    service_type: str | None = Query(None, description="Service type"),
+    test_status: str | None = Query(None, description="Test status"),
+    added_to_pool: bool | None = Query(None, description="Added to official pool"),
+):
+    data = await model_provider_service.list_discovered_models(
+        provider_id=provider_id,
+        service_type=service_type,
+        test_status=test_status,
+        added_to_pool=added_to_pool,
+    )
+    return Success(data=data)
+
+
+@router.post("/provider/discovered/test", summary="Batch test discovered provider models")
+async def test_discovered_provider_models(test_in: ModelProviderDiscoveredIdsIn):
+    try:
+        data = await model_provider_service.test_discovered_models(
+            provider_id=test_in.provider_id,
+            discovered_model_ids=test_in.discovered_model_ids,
+        )
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Discovered models tested")
+
+
+@router.post("/provider/discovered/names", summary="Update discovered provider model display names")
+async def update_discovered_provider_model_names(name_in: ModelProviderDiscoveredNameIn):
+    try:
+        data = await model_provider_service.update_discovered_display_names(
+            provider_id=name_in.provider_id,
+            discovered_model_ids=name_in.discovered_model_ids,
+            prefix=name_in.prefix,
+            suffix=name_in.suffix,
+            display_names=name_in.display_names,
+        )
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Discovered model names saved")
+
+
+@router.post("/provider/discovered/add-to-pool", summary="Add tested discovered models to official pool")
+async def add_discovered_provider_models_to_pool(add_in: ModelProviderDiscoveredIdsIn):
+    try:
+        data = await model_provider_service.add_discovered_models_to_pool(
+            provider_id=add_in.provider_id,
+            discovered_model_ids=add_in.discovered_model_ids,
+        )
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Models added to pool")
 
 
 @router.get("/provider/models", summary="List provider models")
@@ -155,3 +213,21 @@ async def test_provider_model(apply_in: ModelProviderApplyIn):
     except ModelProviderError as exc:
         return Fail(code=400, msg=str(exc))
     return Success(data=data, msg="Provider model tested")
+
+
+@router.post("/provider/models/test", summary="Batch test official pool models")
+async def test_provider_pool_models(test_in: ModelProviderPoolIdsIn):
+    try:
+        data = await model_provider_service.test_pool_models(model_catalog_ids=test_in.model_catalog_ids)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Pool models tested")
+
+
+@router.post("/provider/models/remove", summary="Remove official pool models")
+async def remove_provider_pool_models(remove_in: ModelProviderPoolIdsIn):
+    try:
+        data = await model_provider_service.remove_pool_models(model_catalog_ids=remove_in.model_catalog_ids)
+    except ModelProviderError as exc:
+        return Fail(code=400, msg=str(exc))
+    return Success(data=data, msg="Pool models removed")
